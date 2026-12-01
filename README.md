@@ -20,6 +20,12 @@ buildout targets in approved statutory plans (NSPs / NASPs).
 - `pipeline/build_parcels.py` — joins the current assessment roll to Property Information by account number
   and writes `data/parcels.json` for the Density and Tax base tabs. Runs after `build_data.py` (it reads
   `data/growth.json`).
+- `pipeline/build_frontage.py` — lot width, depth and area by neighbourhood and housing type, with value and
+  municipal tax per foot of frontage and per acre, written to `data/frontage.json` for the Lots & frontage tab.
+  Runs after `build_parcels.py` (it reads `data/growth.json`, `data/parcels.json` and the permit cache). Lot
+  outlines and curb lines come from the City's map server and are cached under `cache/gis/` for 30 days.
+  `--only "Blatchford Area,Keswick"` runs a test for named neighbourhoods and writes `cache/frontage_test.json`.
+  Set `ENABLED = False` in the script to hide the tab without deleting the data.
 - `pipeline/extract_plan_text.py`, `pipeline/render_pages.py` — helpers for reading plan PDFs.
 - `refresh.sh` — re-pulls all data.
 
@@ -126,11 +132,47 @@ and the tab says which areas were not refreshed.
 - The 2024 historical roll shows residential land dropping and recovering in many neighbourhoods, so it is
   left out of land trends.
 
+## Lot frontage
+- **Lot outlines** come from the City of Edmonton's public map server
+  (`gis.edmonton.ca/site1/rest/services/Overlay_Public/Common_Layers/MapServer/287`, "Title Lots", about 300,000 lots),
+  requested in metres (`outSR=26912`, UTM zone 12N; the service's own Web Mercator stretches distances about 1.68×) and
+  paged by OBJECTID. Curb lines (layer 79) are used only as a check. The map server states no licence, and parcel
+  boundary data has been Alberta Data Partnerships / AltaLIS's responsibility since November 2021, so **only
+  neighbourhood and city aggregates are published**; outlines and per-lot rows stay in `cache/` (`cache/frontage_lots.csv`).
+- Each lot is placed in a neighbourhood by a point inside it (not by the layer's neighbourhood name, which matches
+  "River Valley Keswick" for Keswick). The largest ring is the lot.
+- **Width** = short side of the smallest rectangle around the lot; **depth** = long side. On a regular lot the width is
+  the street frontage. Lots filling less than 80% of that rectangle (pie, flag and curved lots) are counted as
+  **irregular** and left out of the width, depth and area statistics. Lots over 1 ha, condo titles ("Unit" in the
+  legal label) and unsubdivided land over 2 ha are left out; the University of Alberta neighbourhood is skipped.
+- **Housing type**, in order: (1) the row-housing zones BRH (Blatchford), GRH (Griesbach), SRH (Stillwater) and RVRH
+  (Riverview); (2) a new single, semi or row permit at the lot's address (latest permit wins); (3) for semi and row
+  permits, up to *units − 1* neighbouring lots that share a side longer than 10 m and whose building is from 2008
+  or later (or not yet built), because one permit often covers a building split across several titles. A semi or
+  row permit on a lot 10.5 m or wider with more than one unit is a **whole building on one title**: it is not spread
+  to neighbours and is left out of the per-lot figures (counted as `whole_building`). Lots with no type count only
+  under "All residential lots". Permits start in 2009, so older neighbourhoods are mostly unlabelled (about 9% of
+  residential lots in Redeveloping neighbourhoods have a type, against 68% in Developing ones). Types are never
+  guessed from lot width.
+- **Value and tax** are for finished homes (year built present, residential class) matched to the roll by plan, block
+  and lot, skipping lots with more than one matching account. Tax = assessed value × the residential municipal rate
+  (education tax excluded). Tax per metre of frontage and per hectare are total tax ÷ total width or total lot area;
+  medians are used only for per-lot values. The site converts to feet and acres.
+- A statistic needs at least 20 lots of the type. Width bands are under 6 m, 6–7, 7–8, 8–10 and 10 m and over.
+- **Curb check**: for typed lots at least 95% rectangular, lot edges whose midpoint is within 12 m of a mapped curb,
+  with both ends within 15 m and within 20° of parallel, are added up and compared with the width. Citywide 89% of
+  lots with a curb found match within 0.5 m; most of the rest are corner lots. Curbs are not yet mapped on many new streets.
+- Checked against the hand prototype (30 Nov 2026) for Blatchford, The Uplands, Keswick and Griesbach. Blatchford
+  matches exactly (385 BRH lots, 6.7 m, $236–237 tax per foot). Elsewhere the single and semi medians are a little
+  narrower than the prototype because irregular lots are now left out, and row counts are a little lower because
+  whole-building lots and pre-2008 neighbours are no longer labelled.
+
 ## Data sources (data.edmonton.ca)
 General Building Permits (24uj-dj8v), Development Permits (2ccn-pwtu), Property Assessment current
 (q7d6-ambg) and historical (qi6a-xuwt), Property Information (dkk9-cj3x), Property and Education Tax
 Rates (pwis-wc4c), Neighbourhoods (65fr-66s6), Plans in Effect (jdmr-bidz),
-2016/2021 federal and 2019 municipal census by neighbourhood.
+2016/2021 federal and 2019 municipal census by neighbourhood. Lot outlines and curb lines from the City's
+public map server (gis.edmonton.ca, Common_Layers MapServer layers 287 and 79).
 
 ## Known limits
 - Permits are approvals, not completions. "Dwellings today" = 2021 census occupied dwellings + net

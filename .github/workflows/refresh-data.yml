@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       TZ: America/Edmonton
     steps:
@@ -36,6 +36,18 @@ jobs:
       - name: Pull assessment roll for density and tax base
         # needs growth.json from the step above; if the City's assessment data is unavailable, keep last week's file
         run: python -W ignore pipeline/build_parcels.py || echo "::warning::Assessment fetch failed; kept the previous data/parcels.json"
+
+      - name: Restore cached lot outlines and curb lines
+        # the frontage builder re-downloads them (about 580 requests) only when the cache is over 30 days old
+        uses: actions/cache@v4
+        with:
+          path: cache/gis
+          key: gis-${{ github.run_id }}
+          restore-keys: gis-
+
+      - name: Lot frontage
+        # needs growth.json, parcels.json and the permit cache from the steps above; keep last week's file on failure
+        run: python -W ignore pipeline/build_frontage.py || echo "::warning::Frontage build failed; kept the previous data/frontage.json"
 
       - name: Pull CMHC housing starts
         # CMHC outages shouldn't block the City data refresh: keep last week's file and flag it
