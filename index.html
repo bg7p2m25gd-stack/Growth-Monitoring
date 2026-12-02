@@ -108,9 +108,9 @@ select, input[type="search"] { background: var(--panel); border: 1px solid var(-
 @media (max-width: 1000px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } }
 .mapbox { background: var(--panel); border: 1px solid var(--rule); position: relative; }
 #map { display: block; width: 100%; height: auto; }
-#map path.nb, #cmmap path.nb, #lfmap path.nb { stroke: var(--map-line); stroke-width: 0.6; cursor: pointer; }
-#map path.nb:hover, #cmmap path.nb:hover, #lfmap path.nb:hover { stroke: var(--ink); stroke-width: 1.2; }
-#map path.nb.sel, #cmmap path.nb.sel, #lfmap path.nb.sel { stroke: var(--accent); stroke-width: 2.4; }
+.choromap path.nb, #map path.nb, #cmmap path.nb, #lfmap path.nb { stroke: var(--map-line); stroke-width: 0.6; cursor: pointer; }
+.choromap path.nb:hover, #map path.nb:hover, #cmmap path.nb:hover, #lfmap path.nb:hover { stroke: var(--ink); stroke-width: 1.2; }
+.choromap path.nb.sel, #map path.nb.sel, #cmmap path.nb.sel, #lfmap path.nb.sel { stroke: var(--accent); stroke-width: 2.4; }
 #map path.nb.dim { opacity: 0.25; }
 #cmmap path.nb { stroke-width: 0.9; }
 #cmmap path.nb.grp { fill: var(--nodata); }
@@ -118,6 +118,25 @@ select, input[type="search"] { background: var(--panel); border: 1px solid var(-
 #map path.plan { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2; pointer-events: none; opacity: 0.7; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-top: 1px solid var(--rule-2); font-size: 12.5px; color: var(--ink-2); }
 .ramp { display: flex; align-items: stretch; }
+.chorokey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12px var(--f-data); color: var(--ink-2); }
+.maphint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); }
+.maphint::before { content: "👆"; font-size: 15px; }
+@keyframes flashsel { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+:root:not([data-theme="light"]) .flash { --accent: var(--accent-soft); }
+@media (prefers-reduced-motion: no-preference) { .flash { animation: flashsel 1.2s ease-out; } }
+.chorokey i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.strip svg { width: 100%; height: auto; display: block; margin-top: 6px; overflow: visible; }
+.strip .medl { stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.strip .medt { font: 10px var(--f-data); fill: var(--ink-3); }
+.strip .me { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.strip .met { font: 600 11.5px var(--f-data); fill: var(--ink); }
+.strip .axis text { font: 10px var(--f-data); fill: var(--ink-3); }
+.strip .axis line { stroke: var(--rule); }
+.toplist { margin: 6px 0 0; padding-left: 22px; font-size: 13.5px; }
+.toplist li { margin: 3px 0; cursor: pointer; }
+.toplist li:hover { color: var(--ink); text-decoration: underline; }
+.toplist li span { float: right; font-family: var(--f-data); color: var(--ink-2); }
+.toplist li.hl { font-weight: 700; color: var(--ink); }
 .ramp div { display: flex; flex-direction: column; gap: 3px; font-family: var(--f-data); font-size: 11px; color: var(--ink-3); min-width: 0; }
 .ramp i { display: block; width: 38px; height: 10px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
@@ -173,6 +192,11 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
 .lede { max-width: 72ch; color: var(--ink-2); margin: 0 0 12px; }
 
 /* compare */
+.smallmult { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+@media (max-width: 900px) { .smallmult { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.smallmult .sm h4 { margin: 0 0 2px; font: 600 15px/1.25 var(--f-display); display: flex; align-items: center; gap: 6px; }
+.smallmult .sm .note { margin-bottom: 4px; }
+.cmptable td:first-child { white-space: normal; min-width: 150px; }
 .cmpgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 @media (max-width: 1000px) { .cmpgrid { grid-template-columns: minmax(0, 1fr); } }
 td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.6; max-width: 180px; white-space: normal; }
@@ -276,7 +300,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 :root:not([data-theme="light"]) select:focus-visible, :root:not([data-theme="light"]) input:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
 :root:not([data-theme="light"]) .btn { background: transparent; border-color: var(--accent-soft); color: var(--accent-soft); border-radius: 6px; }
 :root:not([data-theme="light"]) .btn:hover { background: rgba(133, 255, 199, 0.12); border-color: var(--accent-soft); }
-:root:not([data-theme="light"]) #map path.nb.sel, :root:not([data-theme="light"]) #cmmap path.nb.sel, :root:not([data-theme="light"]) #lfmap path.nb.sel { stroke: var(--accent-soft); }
+:root:not([data-theme="light"]) .choromap path.nb.sel, :root:not([data-theme="light"]) #map path.nb.sel, :root:not([data-theme="light"]) #cmmap path.nb.sel, :root:not([data-theme="light"]) #lfmap path.nb.sel { stroke: var(--accent-soft); }
 :root:not([data-theme="light"]) .chart .grid line { stroke: var(--rule); stroke-dasharray: 2 4; }
 :root:not([data-theme="light"]) .pick { background: var(--panel-2); }
 :focus-visible { outline-color: var(--link); }
@@ -408,6 +432,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <label class="chk" for="plansactive"><input type="checkbox" id="plansactive"> Only plans still building out (under 90%)</label>
     </div>
     <p class="callout headline" id="pllede"></p>
+    <div class="card chart" style="margin-bottom:18px"><h3>Where the homes are still to come</h3>
+      <div class="note">One dot per plan. Further right is more built out; higher up has more homes left to build. Bigger dots plan more homes in total. Hover for detail; click to see the neighbourhood on the map. <span id="plchartnote"></span></div>
+      <div id="plchart"></div></div>
     <div class="tablehead" style="margin-top:4px"><div><h2>Neighbourhood plans (NSPs and NASPs)</h2><div class="note">Plans with a buildout target. Click a row to see its neighbourhood on the map.</div></div><button class="btn" id="plcsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="plantable"></table></div>
     <div class="tablehead"><div><h2>Redevelopment plans (ARPs)</h2><div class="note">ARPs have no standard statistics table, so each is measured against the target it states: total units, new units since adoption, or residents at buildout.</div></div></div>
@@ -476,6 +503,12 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <button class="btn" id="rkcsv" type="button" style="align-self:end">Download CSV</button>
     </div>
     <div class="callout headline" id="rkcallout"></div>
+    <div class="card chart" style="margin-bottom:20px">
+      <h3 id="rksharetitle">Share of city units by year</h3>
+      <div class="note">The top 5 neighbourhoods for the period chosen above, and their share of each year's city-wide total. The rest of each year's units went to other neighbourhoods. Hover a year for the figures; click a name to select that neighbourhood.</div>
+      <div class="serieskey" id="rksharekey"></div>
+      <div id="rksharechart"></div>
+    </div>
     <div class="rankgrid">
       <div class="tablehead rk-hl"><div><h2 id="ranktitle">Ranking</h2><div class="note">Neighbourhoods ranked by units permitted in the selected period. Click a neighbourhood to see its contribution by year below.</div></div></div>
       <div class="tablehead rk-hr"><div><h2 id="leadtitle">Leaders by year</h2><div class="note">Top neighbourhoods each year for the selected type, with their share of the city total that year. Click a year to rank it.</div></div></div>
@@ -527,6 +560,11 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="callout" id="dnmsg" hidden></div>
       <p class="callout headline" id="dnlede" hidden></p>
       <div class="kpis" id="dnkpis"></div>
+      <div class="maphint" id="dnhint">Click a neighbourhood on the map to select it. The sentence, the figures above, the panel beside the map and the charts below all switch to that neighbourhood.</div>
+      <div class="mapgrid" style="margin-bottom:20px">
+        <div class="mapbox"><div class="choromap" id="dnmap"></div><div class="legend" id="dnmaplegend"></div></div>
+        <div class="file" id="dnmapside"></div>
+      </div>
       <div class="card chart">
         <h3>Progress vs built density</h3>
         <div class="note">Neighbourhoods with an approved plan. Top left = dense but early. Click a dot to highlight it.</div>
@@ -669,6 +707,11 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="callout" id="txmsg" hidden></div>
       <p class="callout headline" id="txlede" hidden></p>
       <div class="kpis" id="txkpis"></div>
+      <div class="maphint" id="txhint">Click a neighbourhood on the map to select it. The sentence, the figures above, the panel beside the map and the charts below all switch to that neighbourhood.</div>
+      <div class="mapgrid" style="margin-bottom:20px">
+        <div class="mapbox"><div class="choromap" id="txmap"></div><div class="legend" id="txmaplegend"></div></div>
+        <div class="file" id="txmapside"></div>
+      </div>
       <div class="cmpgrid">
         <div class="card chart">
           <h3>Residential municipal tax per hectare</h3>
@@ -775,15 +818,20 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
       <div class="picks" id="picks"></div>
     </div>
-    <div class="cmpgrid">
-      <div class="card"><div class="tablehead" style="margin:0 0 8px"><h3 style="font-size:18px">Key figures</h3><button class="btn" id="cmcsv2" type="button">Download CSV</button></div><div style="overflow-x:auto"><table id="cmptable"></table></div></div>
+    <div class="card"><div class="tablehead" style="margin:0 0 8px"><h3 style="font-size:18px">Key figures</h3><button class="btn" id="cmcsv2" type="button">Download CSV</button></div><div style="overflow-x:auto"><table id="cmptable" class="cmptable"></table></div></div>
+    <div class="card chart" style="margin-top:20px">
+      <div class="tablehead" style="margin:0 0 4px"><div><h3 style="font-size:18px">Net units permitted per year</h3><div class="note">One small chart per neighbourhood. <span id="cmpcy"></span> is the year to date. Hover a bar for the figure.</div></div>
+        <label class="note" for="cmpscale">Scale <select id="cmpscale"><option value="shared">Same for all (compare sizes)</option><option value="own">Each its own (compare shapes)</option></select></label></div>
+      <div class="smallmult" id="cmpchart"></div>
+    </div>
+    <div class="cmpgrid" style="margin-top:20px">
       <div class="card chart">
-        <h3 style="font-size:18px">Units permitted per year</h3>
+        <h3 style="font-size:18px">Average residential assessment</h3>
         <div class="serieskey" id="cmpkey"></div>
-        <div id="cmpchart"></div>
-        <h3 style="font-size:18px;margin-top:18px">Average residential assessment</h3>
         <div id="cmpassess"></div>
-        <h3 style="font-size:18px;margin-top:18px">Built density</h3>
+      </div>
+      <div class="card chart">
+        <h3 style="font-size:18px">Built density</h3>
         <div class="note">Homes per hectare of residential land with finished buildings. <a href="#faq" data-goto="faq">How it is worked out</a>.</div>
         <div id="cmpdensity"></div>
       </div>
@@ -1043,6 +1091,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     try { localStorage.setItem("egm-tab", t); } catch (e) {}
     if (t === "compare") renderCompare();
     if (t === "pace") renderPace();
+    if (t === "plans") renderPlans();
     if (t === "rankings") renderRankings();
     if (t === "cmhc") renderCmhc();
     if (t === "density") renderDensity();
@@ -1268,11 +1317,41 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     const ok = p => p.mixgap != null && p.recent_units >= 50, up = tracked.filter(p => ok(p) && p.mixgap > 10).length, dn = tracked.filter(p => ok(p) && p.mixgap < -10).length;
     pl.innerHTML = `The ${B(tracked.length)} neighbourhood plans with a buildout target plan for ${B(fmt(planned))} homes. About ${B(fmt(Math.round(today)))} exist today (${B(d3.format(".0%")(today / planned))}). ${B(under.length)} plans are still under 90% built, with ${B(fmt(Math.round(d3.sum(under, p => Math.max(0, p.remaining_units)))))} homes left to build between them. Since 2015, ${B(up)} plans have been built ${B("denser")} than planned and ${B(dn)} ${B("less dense")}.`;
   }
+  function planChart(el, rows) {
+    const nar = innerWidth < 600, W = nar ? 400 : 960, H = nar ? 360 : 400, m = { t: 16, r: 16, b: 42, l: nar ? 50 : 60 };
+    const pts = rows.map(p => ({ p, x: Math.min(110, Math.max(0, p.buildout_pct)), y: Math.max(0, p.remaining_units || 0) }));
+    const x = d3.scaleLinear().domain([0, 110]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(pts, d => d.y) || 1]).nice(5).range([H - m.b, m.t]);
+    const r = d3.scaleSqrt().domain([0, d3.max(tracked, p => p.target.units)]).range([0, nar ? 13 : 17]);
+    const s = d3.select(el).html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", "Neighbourhood plans by share built and homes left to build");
+    s.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", d => y(d)).attr("y2", d => y(d));
+    s.append("g").selectAll("text").data(y.ticks(5)).join("text").attr("x", m.l - 6).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(d => fmt(d));
+    s.append("g").selectAll("text").data([0, 25, 50, 75, 100]).join("text").attr("x", d => x(d)).attr("y", H - m.b + 16).attr("text-anchor", "middle").text(d => d + "%");
+    s.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 6).attr("text-anchor", "middle").text("Share of planned homes built (capped at 110%)");
+    s.append("text").attr("transform", "rotate(-90)").attr("x", -(m.t + H - m.b) / 2).attr("y", 12).attr("text-anchor", "middle").text("Homes left to build");
+    s.append("line").attr("x1", x(90)).attr("x2", x(90)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", css("--ink-3")).attr("stroke-dasharray", "4 4");
+    s.append("text").attr("x", x(90) - 5).attr("y", m.t + 10).attr("text-anchor", "end").attr("style", `fill:${css("--ink-3")};font-size:11px`).text("nearly built out (90%+) →");
+    const share = p => (p.nbhds.find(q => q.id === selected) || {}).share || 0;
+    const cur = selected != null ? tracked.filter(p => share(p) > 0.1).sort((a, b) => share(b) - share(a))[0] || null : null;
+    const nt = document.getElementById("plchartnote"); if (nt) nt.innerHTML = cur ? `The plan covering ${byId.get(selected).name}, ${cur.name}, is shown in <b style="color:${css("--s3")}">coral</b>.` : "";
+    const tip = p => `<b>${p.name}</b><div class="r"><span>Planned homes</span><span>${fmt(p.target.units)}</span></div><div class="r"><span>Estimated today</span><span>${fmt(Math.round(p.dwell_est_now))}</span></div><div class="r"><span>Built</span><span>${d3.format(".0f")(Math.max(0, p.buildout_pct))}%</span></div><div class="r"><span>Left to build</span><span>${fmt(Math.max(0, Math.round(p.remaining_units)))}</span></div><div class="r"><span>Units permitted ${W0}–${LY}</span><span>${fmt(p.recent)}</span></div>`;
+    const go = p => { const nb = p.nbhds.slice().sort((a, b) => b.share - a.share)[0]; if (nb) { setNb(nb.id, false); setTab("map"); } };
+    const order = pts.slice().sort((a, b) => r(b.p.target.units) - r(a.p.target.units));
+    s.append("g").selectAll("circle").data(order).join("circle").attr("cx", d => x(d.x)).attr("cy", d => y(d.y)).attr("r", d => Math.max(4, r(d.p.target.units)))
+      .attr("fill", d => css(d.p === cur ? "--s3" : "--s4")).attr("fill-opacity", d => d.p === cur ? 0.95 : 0.55).attr("stroke", css("--panel")).attr("stroke-width", 2).style("cursor", "pointer")
+      .on("mousemove", (e, d) => showTip(e, tip(d.p))).on("mouseleave", hideTip).on("click", (e, d) => go(d.p));
+    const lab = pts.slice().sort((a, b) => b.y - a.y).slice(0, nar ? 3 : 5);
+    if (cur && pts.some(d => d.p === cur) && !lab.some(d => d.p === cur)) lab.push(pts.find(d => d.p === cur));
+    lab.forEach(d => { const px = x(d.x), right = px < W * 0.7, rr = Math.max(4, r(d.p.target.units));
+      s.append("text").attr("x", px + (right ? rr + 4 : -rr - 4)).attr("y", y(d.y) + 4).attr("text-anchor", right ? "start" : "end").attr("pointer-events", "none")
+        .attr("style", `fill:${css("--ink")};font-size:12px;font-weight:${d.p === cur ? 700 : 500};paint-order:stroke;stroke:${css("--panel")};stroke-width:3px`).text(d.p.name); });
+  }
   function renderPlans() {
     plansLede();
     const key = planSort.value;
     const val = p => key === "units" ? p.target.units : key === "upnrha" ? p.target.upnrha : key === "mixgap" ? (p.mixgap ?? -999) : key === "recent" ? p.recent : p[key];
     const rows = planRows = tracked.filter(p => !planActive.checked || p.buildout_pct < 90).sort((a, b) => key === "buildout_pct" ? d3.ascending(val(a), val(b)) : d3.descending(val(a), val(b)));
+    planChart(document.getElementById("plchart"), rows);
     const nbNames = p => p.nbhds.filter(x => x.share > 0.1).map(x => byId.get(x.id)?.name).filter(Boolean).slice(0, 3).join(", ");
     document.getElementById("plantable").innerHTML = `<thead><tr><th>Plan</th><th>Type</th><th class="n">Stats bylaw</th><th class="n">Planned units</th><th class="n">Est. today</th><th>Buildout</th><th class="n">To build</th><th class="n">Units ${W0}–${LY}</th><th class="n">Planned du/nrha</th><th class="n">Plan low-density %</th><th class="n">Permitted single/semi % since 2015</th><th>Mix vs plan</th><th></th></tr></thead><tbody>` +
       rows.map(p => `<tr data-nb="${p.nbhds.slice().sort((a, b) => b.share - a.share)[0]?.id || ""}"><td><b>${p.name}</b><div class="note">${nbNames(p)}</div></td><td>${p.type}</td><td class="n" ${p.target.note ? `title="${p.target.note}"` : ""}>${p.target.note ? "derived*" : (p.target.stats_bylaw || "–") + (p.target.stats_year ? " (" + p.target.stats_year + ")" : "")}</td><td class="n">${fmt(p.target.units)}</td><td class="n">${fmt(p.dwell_est_now)}</td>
@@ -1497,7 +1576,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       }
       g.append("rect").attr("x", x(c) - 1).attr("width", x.bandwidth() + 2).attr("y", m.t).attr("height", H - m.b - m.t).attr("fill", "transparent")
         .on("mousemove", e => showTip(e, `<b>${opts.tipTitle ? opts.tipTitle(c) : c}</b>` + (missing ? `<div class="note">${opts.missingText || "Not published"}</div>` :
-          series.map(sr => `<div class="r"><span><i class="sw" style="background:${sr.color}"></i>${sr.label}</span><span>${sr.values[i] == null ? "–" : (opts.tf || fmt)(sr.values[i])}</span></div>`).join("") + (grouped || series.length < 2 ? "" : `<div class="r"><span>Total</span><span>${fmt(tot[i])}</span></div>`))))
+          series.map(sr => `<div class="r"><span><i class="sw" style="background:${sr.color}"></i>${sr.label}</span><span>${sr.values[i] == null ? "–" : (opts.tf || fmt)(sr.values[i])}</span></div>`).join("") + (grouped || series.length < 2 ? "" : `<div class="r"><span>Total</span><span>${(opts.tf || fmt)(tot[i])}</span></div>`))))
         .on("mouseleave", hideTip);
     });
   }
@@ -1848,6 +1927,16 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     document.querySelectorAll("#ranktable tbody tr[data-id]").forEach(tr => tr.addEventListener("click", () => { setNb(tr.dataset.id); document.getElementById("contribtitle").scrollIntoView({ behavior: "smooth", block: "start" }); }));
     renderContrib();
 
+    // top 5 share of city units by year
+    const top5 = pool.slice(0, 5), shYears = d3.range(2009, CY + 1).map(String);
+    const shSer = top5.map((r, i) => ({ key: r.n.id, label: r.n.name, color: css(`--s${i + 1}`), values: shYears.map(y => cityYear[y][k] ? ((r.n.permits[y] || {})[k] || 0) / cityYear[y][k] : 0) }));
+    document.getElementById("rksharetitle").textContent = `${typeLabel(k)}: top 5 neighbourhoods' share of city units by year`;
+    document.getElementById("rksharekey").innerHTML = shSer.map(sr => `<span data-id="${sr.key}" style="cursor:pointer"><i class="sw" style="background:${sr.color}"></i>${sr.key === contribId ? `<b>${sr.label}</b>` : sr.label}</span>`).join("");
+    document.querySelectorAll("#rksharekey span").forEach(sp => sp.addEventListener("click", () => setNb(sp.dataset.id)));
+    if (shSer.length) barChart(document.getElementById("rksharechart"), shYears, shSer, { w: matchMedia("(max-width: 600px)").matches ? 420 : 900, h: 220, yf: d3.format(".0%"), tf: d3.format(".1%"), xlab: c => "'" + c.slice(2),
+      partial: c => +c === CY, tipTitle: c => c + (+c === CY ? " (to date)" : ""), aria: `Top 5 neighbourhoods' share of city ${typeLabel(k).toLowerCase()} units by year` });
+    else document.getElementById("rksharechart").innerHTML = `<div class="note">No units in this period.</div>`;
+
     // leaders by year
     document.getElementById("ranktitle").textContent = `${typeLabel(k)}: ranking, ${periodLabel()}`;
     document.getElementById("leadtitle").textContent = `${typeLabel(k)}: leaders by year`;
@@ -1929,10 +2018,34 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   try { picks = JSON.parse(localStorage.getItem("egm-picks") || "null") || []; } catch (e) {}
   if (!picks.length) picks = ["Windermere", "Walker", "Downtown", "Ritchie"].map(nm => nameToId.get(nm.toLowerCase())).filter(Boolean);
   const SL = ["--s1", "--s2", "--s3", "--s4"];
+document.getElementById("cmpscale").addEventListener("change", () => renderCompare());
   const cmpIn = document.getElementById("cmpadd");
   cmpIn.addEventListener("change", e => { const id = nameToId.get(e.target.value.toLowerCase()); if (id && !picks.includes(id) && picks.length < 4) { picks.push(id); e.target.value = ""; renderCompare(); } });
   let cmpCsv = null;
   document.getElementById("cmcsv2").addEventListener("click", () => { if (cmpCsv) csvDown("edmonton-compare-neighbourhoods.csv", cmpCsv.head, cmpCsv.lines); });
+  function smallMult(el, ns) {
+    document.getElementById("cmpcy").textContent = CY;
+    const own = document.getElementById("cmpscale").value === "own";
+    const val = (n, y) => n.permits[y] ? n.permits[y].units - n.permits[y].demo : 0;
+    const gmax = d3.max(ns, n => d3.max(YEARS, y => val(n, y))) || 1;
+    el.innerHTML = ns.map((n, i) => `<div class="sm"><h4><i class="sw" style="background:var(${SL[i]})"></i>${n.name}</h4><div class="note">${fmt(n.u5)} net units ${W0}–${LY}</div><div class="smc"></div></div>`).join("");
+    [...el.querySelectorAll(".smc")].forEach((box, i) => {
+      const n = ns[i], W = 300, H = 150, m = { t: 8, r: 4, b: 20, l: 40 };
+      const x = d3.scaleBand().domain(YEARS).range([m.l, W - m.r]).padding(0.2);
+      const y = d3.scaleLinear().domain([0, own ? (d3.max(YEARS, yy => val(n, yy)) || 1) : gmax]).nice(3).range([H - m.b, m.t]);
+      const s = d3.select(box).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", `Net units permitted per year, ${n.name}`);
+      s.append("g").attr("class", "grid").selectAll("line").data(y.ticks(3)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", d => y(d)).attr("y2", d => y(d));
+      s.append("g").selectAll("text").data(y.ticks(3)).join("text").attr("x", m.l - 5).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(d => d3.format("~s")(d));
+      s.append("g").selectAll("text").data(YEARS.filter((yy, k) => (k % 4 === 0 && k <= YEARS.length - 3) || yy === String(CY))).join("text").attr("x", yy => x(yy) + x.bandwidth() / 2).attr("y", H - 5).attr("text-anchor", "middle").text(yy => yy === String(CY) ? "'" + yy.slice(2) + "*" : "'" + yy.slice(2));
+      const g = s.append("g");
+      for (const yy of YEARS) {
+        const v = Math.max(0, val(n, yy)), h = y(0) - y(v);
+        if (h > 0) g.append("path").attr("fill", css(SL[i])).attr("opacity", yy === String(CY) ? 0.6 : 1).attr("d", roundTop(x(yy), y(v), x.bandwidth(), h, Math.min(3, h, x.bandwidth() / 2)));
+        g.append("rect").attr("x", x(yy) - 1).attr("width", x.bandwidth() + 2).attr("y", m.t).attr("height", H - m.b - m.t).attr("fill", "transparent")
+          .on("mousemove", e => showTip(e, `<b>${n.name}, ${yy}${yy === String(CY) ? " (year to date)" : ""}</b><div class="r"><span>Net units permitted</span><span>${fmt(val(n, yy))}</span></div>`)).on("mouseleave", hideTip);
+      }
+    });
+  }
   function renderCompare() {
     try { localStorage.setItem("egm-picks", JSON.stringify(picks)); } catch (e) {}
     // colours follow the pick slot, so removing one doesn't repaint the others' meaning mid-session
@@ -1963,7 +2076,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       rowsDef.map(([l, f]) => `<tr style="cursor:default"><td>${l}</td>${ns.map(n => `<td class="n">${f(n)}</td>`).join("")}</tr>`).join("") + "</tbody>";
     document.getElementById("cmpkey").innerHTML = ns.map((n, i) => `<span><i class="sw" style="background:var(${SL[i]})"></i>${n.name}</span>`).join("");
     if (!ns.length) { document.getElementById("cmpchart").innerHTML = document.getElementById("cmpassess").innerHTML = document.getElementById("cmpdensity").innerHTML = `<div class="note">Add a neighbourhood to compare.</div>`; return; }
-    lineChart(document.getElementById("cmpchart"), ns.map((n, i) => ({ name: n.name, color: css(SL[i]), pts: YEARS.map(y => ({ x: y, v: n.permits[y] ? n.permits[y].units - n.permits[y].demo : 0 })) })), { w: 600, h: 220, zero: true, aria: "Units permitted per year, compared" });
+    smallMult(document.getElementById("cmpchart"), ns);
     lineChart(document.getElementById("cmpassess"), ns.map((n, i) => ({ name: n.name, color: css(SL[i]), pts: Object.entries(n.assess).map(([y, a]) => ({ x: y, v: a.res_n > 20 ? a.res_v / a.res_n : null })) })), { w: 600, h: 200, yf: v => "$" + d3.format("~s")(v), tf: money, aria: "Average residential assessment, compared" });
     const dRows = ns.map((n, i) => ({ n, i, p: PR && PR[n.id] })).filter(r => r.p && r.p.built_density != null)
       .map(r => ({ label: r.n.name, parts: [{ v: r.p.built_density, color: css(SL[r.i]), name: "Built density" }] }));
@@ -2157,6 +2270,50 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     });
   }
 
+  // shared neighbourhood map: colours by valFn in quantile groups, side panel with legend and top 5
+  const choroPaths = {};
+  function choro(key, valFn, fmtFn, label, unitLabel, legFmt, factsFn) {
+    const box = document.getElementById(key + "map"), side = document.getElementById(key + "mapside");
+    if (!choroPaths[key]) {
+      const s = d3.select(box).append("svg").attr("viewBox", "0 0 800 760").attr("role", "img").attr("aria-label", `Map of Edmonton neighbourhoods coloured by ${label.toLowerCase()}`);
+      const pj = d3.geoMercator().fitExtent([[10, 10], [790, 750]], NB), pa = d3.geoPath(pj);
+      choroPaths[key] = s.append("g").selectAll("path").data(NB.features).join("path").attr("class", "nb").attr("d", pa).on("mouseleave", hideTip).on("click", (e, f) => pickFromMap(key, f.properties.id));
+    }
+    const P = choroPaths[key], ok = v => v != null && isFinite(v);
+    const vals = nbs.map(n => valFn(n)).filter(ok).sort(d3.ascending);
+    const br = [1, 2, 3, 4, 5, 6].map(k => d3.quantile(vals, k / 7)), sc = d3.scaleThreshold().domain(br).range(SEQ.map(css));
+    P.attr("fill", f => { const v = valFn(byId.get(f.properties.id)); return ok(v) ? sc(v) : css("--nodata"); }).classed("sel", f => f.properties.id === hlId)
+      .on("mousemove", (e, f) => { const n = byId.get(f.properties.id), v = valFn(n); showTip(e, `<b>${n.name}</b><div class="note">${n.class}</div><div class="r"><span>${label}</span><span>${ok(v) ? fmtFn(v) : "no figure"}</span></div>`); });
+    P.filter(f => f.properties.id === hlId).raise();
+    const ranked = nbs.filter(n => ok(valFn(n))).sort((a, b) => valFn(b) - valFn(a)), hr = ranked.findIndex(n => n.id === hlId);
+    const edges = [vals[0], ...br];
+    const rng = i => i === 0 ? `under ${legFmt(br[0])}` : i === br.length ? `${legFmt(br[i - 1])} and over` : `${legFmt(br[i - 1])} to ${legFmt(br[i])}`;
+    document.getElementById(key + "maplegend").innerHTML = `<span>${label}${unitLabel ? ", " + unitLabel : ""}</span><ul class="chorokey">${SEQ.map((c, i) => `<li><i style="background:${css(c)}"></i>${rng(i)}</li>`).join("")}<li><i style="background:var(--nodata)"></i>No figure</li></ul>`;
+    const n = byId.get(hlId), v = valFn(n);
+    side.innerHTML = `<header><div><div class="eyebrow">Selected neighbourhood · ${n.id} · ${n.class}</div><h2>${n.name}</h2></div>${ok(v) ? `<div class="chips"><span class="chip">${ord(hr + 1)} of ${ranked.length}</span></div>` : ""}</header>
+      ${ok(v) ? `<div class="facts">${factsFn(n).map(([l, val, sm]) => `<div><small>${l}</small><b>${val}</b>${sm ? `<small>${sm}</small>` : ""}</div>`).join("")}</div>` : `<div class="note">${n.name} has no ${label.toLowerCase()} figure, so it is grey on the map. Pick another neighbourhood on the map or in the box above.</div>`}
+      ${ok(v) ? `<div><h3 style="font-size:16px;margin:0">Where it sits</h3><div class="strip"></div><div class="note">Each dot is a neighbourhood, coloured as on the map. Log scale.</div></div>` : ""}
+      <div><h3 style="font-size:16px;margin:0">Highest in the city</h3>
+      <ol class="toplist">${ranked.slice(0, 5).map(m => `<li class="${m.id === hlId ? "hl" : ""}" data-id="${m.id}">${m.name}<span>${fmtFn(valFn(m))}</span></li>`).join("")}</ol></div>`;
+    side.querySelectorAll(".toplist li").forEach(li => li.addEventListener("click", () => pickFromMap(key, li.dataset.id)));
+    const st = side.querySelector(".strip");
+    if (st) {
+      const W = 420, H = 96, pos = ranked.filter(m => valFn(m) > 0), med = d3.median(vals);
+      const x = d3.scaleLog().domain(d3.extent(pos, valFn)).range([10, W - 10]).nice();
+      const g = d3.select(st).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", `${n.name} against every other neighbourhood`);
+      g.append("line").attr("class", "medl").attr("x1", x(med)).attr("x2", x(med)).attr("y1", 14).attr("y2", 70);
+      g.append("text").attr("class", "medt").attr("x", x(med)).attr("y", 10).attr("text-anchor", "middle").text("city median");
+      g.append("g").selectAll("circle").data(pos.filter(m => m.id !== hlId)).join("circle").attr("cx", m => x(valFn(m))).attr("cy", (m, i) => 42 + ((i * 37) % 23) - 11).attr("r", 3.2).attr("fill", m => sc(valFn(m))).attr("opacity", .85)
+        .on("mousemove", (e, m) => showTip(e, `<b>${m.name}</b><div class="r"><span>${label}</span><span>${fmtFn(valFn(m))}</span></div>`)).on("mouseleave", hideTip).on("click", (e, m) => pickFromMap(key, m.id)).style("cursor", "pointer");
+      if (v > 0) { const cx = x(v); g.append("circle").attr("class", "me").attr("cx", cx).attr("cy", 42).attr("r", 7);
+        g.append("text").attr("class", "met").attr("x", Math.min(Math.max(cx, 60), W - 60)).attr("y", 72).attr("text-anchor", "middle").text(n.name); }
+      g.append("g").attr("class", "axis").attr("transform", "translate(0,80)").call(d3.axisBottom(x).ticks(4, "~s").tickSize(3)).call(a => a.select(".domain").remove());
+    }
+  }
+  function pickFromMap(key, id) {
+    setHl(id);
+    [key + "lede", key + "kpis", key + "mapside"].forEach(i => { const el = document.getElementById(i); if (!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); });
+  }
   function renderDensity() {
     if (!PR) return;
     dnEls.nb.value = txEls.nb.value = byId.get(hlId).name;
@@ -2174,6 +2331,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     const dl = document.getElementById("dnlede"); dl.hidden = !has;
     if (has) dl.innerHTML = `${n.name}'s finished housing is built at ${B(fmt(Math.round(p.built_density)) + " homes per hectare")}, ${B(ord(rkD.get(hlId)) + " of " + PALL.length)} neighbourhoods and ${B(vsMed(p.built_density, medBD))}.` +
       (n.buildout != null && n.buildout < 90 && p.gross_density != null ? ` Across its whole area it is still ${B(fmt1(p.gross_density) + " homes per hectare")}, because only ${B(d3.format(".0f")(Math.max(0, n.buildout)) + "%")} of its plan is built.` : "");
+    choro("dn", m => paOk(m) ? bdOf(m) : null, v => fmt1(v), "Built density", "homes per hectare", v => fmt1(v), m => { const q = pr(m.id);
+      return [["Built density", fmt1(q.built_density), "homes per ha of finished housing"], ["City median", fmt1(medBD), "built density"], ["Gross density", q.gross_density != null ? fmt1(q.gross_density) : "n/a", "homes per ha, whole area"],
+        ["Progress against plan", m.buildout != null ? d3.format(".0f")(Math.max(0, m.buildout)) + "%" : "No plan", ""], ["Floor area ratio", q.far != null ? q.far.toFixed(2) : "n/a", ""], ["Homes today", m.dwell_est_now ? fmt(m.dwell_est_now) : "–", "estimated"]]; });
     const pts = PALL.filter(m => m.buildout != null && (clsOk(m, dnCls) || m.id === hlId)).map(m => ({ n: m, x: m.buildout, y: bdOf(m) }));
     scatter(document.getElementById("dnscatter"), pts, hlId, medBD);
 
@@ -2256,6 +2416,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       [vcell("condo"), `Typical condo value, ${PA.roll_year} roll`],
     ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
 
+    choro("tx", m => paTaxOk(m) ? tphaOf(m) : null, v => "$" + d3.format(",.0f")(v), "Residential municipal tax per hectare", "", v => "$" + d3.format(".3~s")(v), m => { const q = pr(m.id), vv = k => { const x = q.values && q.values[PA.roll_year] && q.values[PA.roll_year][k]; return x && x[1] >= 10 ? money0(x[0]) : "n/a"; };
+      return [["Tax per hectare", money0(q.res_tax_per_ha), "residential, municipal"], ["City median", money0(medTPH), "per hectare"], ["Tax per home", money0(q.tax_per_home), `city median ${money0(medTHome)}`],
+        ["Built density", q.built_density != null ? fmt1(q.built_density) : "n/a", "homes per ha"], ["Typical house", vv("house"), `${PA.roll_year} roll`], ["Typical condo", vv("condo"), `${PA.roll_year} roll`]]; });
     const tl = document.getElementById("txlede"); tl.hidden = !has;
     if (has) { const th = tphomeOf(n), tp = p.res_tax_per_ha;
       tl.innerHTML = `${n.name}'s housing produces ${B(money0(tp) + " in municipal tax per hectare")}, ${B(ord(rkT.get(hlId)) + " of " + TALL.length)} neighbourhoods and ${B(vsMed(tp, medTPH))}.` +
