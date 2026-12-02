@@ -90,7 +90,11 @@ button, select, input { font: inherit; color: inherit; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* tabs */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 16px; overflow-x: auto; }
+.hdrfaq { position: absolute; top: 18px; right: 58px; z-index: 2; font: 500 12px var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: #85ffc7; text-decoration: none; padding: 4px 0; border-bottom: 1px solid rgba(133, 255, 199, 0.5); }
+.hdrfaq:hover { color: #fff; border-bottom-color: #fff; }
+.groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+@media (max-width: 760px) { .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .grp small { display: none; } .grp b { font-size: 15px; } .grp { padding: 8px 12px 10px; } .hdrfaq { top: 16px; right: 54px; } }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 16px; }
 .tab { background: none; border: 0; padding: 10px 14px; font: 600 17px var(--f-display); letter-spacing: 0.02em; color: var(--ink-2); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 
@@ -242,6 +246,12 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 #gloss b { font-family: var(--f-display); font-size: 15px; font-weight: 600; }
 #gloss p { margin: 4px 0 6px; }
 #gloss a { font-size: 12px; }
+.headline { font-size: 18px; line-height: 1.55; color: var(--ink); max-width: 90ch; margin: 10px 0 18px; padding: 14px 20px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; background: linear-gradient(90deg, rgba(248, 112, 96, 0.09), transparent 70%), var(--panel); }
+.headline::before { content: "At a glance"; display: block; font: 500 11px/1.3 var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.headline b { font-family: var(--f-data); font-weight: 600; color: var(--ink); }
+.file .headline { font-size: 16px; padding: 12px 16px 14px; margin: 4px 0 14px; }
+:root:not([data-theme="light"]) .headline { border-left-color: var(--accent-soft); background: linear-gradient(90deg, rgba(133, 255, 199, 0.10), transparent 70%), var(--panel); }
+:root:not([data-theme="light"]) .headline b { color: var(--accent-soft); }
 .tabasof { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .tabasof .linkbtn { font-size: 12px; }
 
@@ -251,7 +261,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 :root:not([data-theme="light"]) .kpi::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--magenta), var(--accent-soft)); }
 :root:not([data-theme="light"]) .kpi small { display: block; font: 500 11px/1.3 var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
 :root:not([data-theme="light"]) .kpi b { font-size: 24px; color: var(--accent-soft); margin-top: 6px; }
-:root:not([data-theme="light"]) .tabs { gap: 6px; padding: 4px; background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; border-bottom: 1px solid var(--rule); scrollbar-width: thin; }
+:root:not([data-theme="light"]) .tabs { gap: 6px; padding: 4px; background: var(--panel); border: 1px solid var(--rule); border-radius: 22px; border-bottom: 1px solid var(--rule); scrollbar-width: thin; }
 :root:not([data-theme="light"]) .tab { flex: none; margin: 0; border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase; }
 :root:not([data-theme="light"]) .tab[aria-selected="true"] { color: #12001a; background: var(--accent-soft); box-shadow: var(--glow-a); border-bottom-color: transparent; }
 :root:not([data-theme="light"]) h2, :root:not([data-theme="light"]) h3 { text-transform: uppercase; letter-spacing: 0.05em; }
@@ -271,6 +281,23 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 :root:not([data-theme="light"]) .pick { background: var(--panel-2); }
 :focus-visible { outline-color: var(--link); }
 @media (prefers-reduced-motion: no-preference) { .bar i, td .mini i { transition: width 0.4s ease; } }
+/* ---- section navigation: a dark band in both themes so it reads as the site's controls, not content ---- */
+.nav { position: relative; margin: 0 0 18px; padding: 12px 12px 12px; border-radius: 12px; border: 1px solid rgba(255, 106, 213, 0.45); background: linear-gradient(135deg, #24003a 0%, #3a0a52 55%, #5a1468 100%); box-shadow: 0 0 22px rgba(255, 106, 213, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.nav::before { content: "Explore the data"; display: block; margin: 0 4px 10px; font: 500 11px/1.3 var(--f-data); letter-spacing: 0.12em; text-transform: uppercase; color: #85ffc7; }
+:root .nav .grp { text-align: left; cursor: pointer; font: inherit; color: #eadcf3; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(133, 255, 199, 0.28); border-radius: 10px; padding: 10px 14px 12px; transition: background 0.15s, border-color 0.15s; }
+:root .nav .grp:hover { background: rgba(133, 255, 199, 0.10); border-color: rgba(133, 255, 199, 0.6); }
+:root .nav .grp .n { display: block; font: 500 11px/1.3 var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: #ff6ad5; }
+:root .nav .grp b { display: block; font: 600 17px/1.25 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; color: #ffffff; margin: 3px 0 4px; }
+:root .nav .grp small { display: block; font-size: 12px; color: #cdb8dc; }
+:root .nav .grp[aria-current="true"] { background: #85ffc7; border-color: #85ffc7; box-shadow: 0 0 14px rgba(133, 255, 199, 0.45); }
+:root .nav .grp[aria-current="true"] .n, :root .nav .grp[aria-current="true"] b, :root .nav .grp[aria-current="true"] small { color: #12001a; }
+:root .nav .grp:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+:root .nav .tabs { margin: 12px 0 0; gap: 6px; padding: 4px; background: rgba(18, 0, 26, 0.55); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 22px; }
+:root .nav .tab { flex: none; margin: 0; border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase; color: #eadcf3; }
+:root .nav .tab:hover { color: #ffffff; }
+:root .nav .tab[aria-selected="true"] { color: #12001a; background: #ff6ad5; border-color: #ff6ad5; box-shadow: 0 0 8px rgba(255, 106, 213, 0.6); }
+:root .nav .tab:focus-visible { outline: 2px solid #85ffc7; outline-offset: 2px; }
+@media (max-width: 760px) { .nav { padding: 10px; } :root .nav .grp { padding: 8px 12px 10px; } :root .nav .grp b { font-size: 15px; } :root .nav .grp small { display: none; } }
 </style>
 
 <div class="wrap">
@@ -284,6 +311,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 </svg>
     <div class="hgrid" aria-hidden="true"></div>
     <button type="button" class="themebtn" id="themebtn" aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4 A8 8 0 0 1 12 20 Z" fill="currentColor"/></svg></button>
+    <a href="#faq" class="hdrfaq" data-goto="faq">FAQ &amp; sources</a>
     <div class="hcopy">
       <div class="eyebrow">City of Edmonton open data · neighbourhoods &amp; statutory plans</div>
       <h1>Edmonton Growth <span>Monitor</span></h1>
@@ -309,19 +337,27 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   </script>
   <div class="kpis" id="kpis"></div>
 
+  <nav class="nav" aria-label="Sections">
+  <div class="groups">
+    <button type="button" class="grp" data-grp="growth"><span class="n">01 · Growth</span><b>Where is growth happening?</b><small>Map · Rankings · Housing starts</small></button>
+    <button type="button" class="grp" data-grp="produce"><span class="n">02 · Outcomes</span><b>What does growth produce?</b><small>Density · Lots &amp; frontage · Tax base</small></button>
+    <button type="button" class="grp" data-grp="plans"><span class="n">03 · Plans</span><b>How are plans tracking?</b><small>Plan buildout · Build-out pace</small></button>
+    <button type="button" class="grp" data-grp="lookup"><span class="n">04 · Look up</span><b>Look up a place</b><small>Compare · All neighbourhoods</small></button>
+  </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-map" aria-selected="true" data-tab="map">Neighbourhood map</button>
     <button class="tab" role="tab" id="tab-rankings" aria-selected="false" data-tab="rankings">Rankings</button>
-    <button class="tab" role="tab" id="tab-taxbase" aria-selected="false" data-tab="taxbase">Tax base</button>
+    <button class="tab" role="tab" id="tab-cmhc" aria-selected="false" data-tab="cmhc">Housing starts (CMHC)</button>
     <button class="tab" role="tab" id="tab-density" aria-selected="false" data-tab="density">Density</button>
     <button class="tab" role="tab" id="tab-lots" aria-selected="false" data-tab="lots">Lots &amp; frontage</button>
-    <button class="tab" role="tab" id="tab-compare" aria-selected="false" data-tab="compare">Compare</button>
-    <button class="tab" role="tab" id="tab-cmhc" aria-selected="false" data-tab="cmhc">Housing starts (CMHC)</button>
+    <button class="tab" role="tab" id="tab-taxbase" aria-selected="false" data-tab="taxbase">Tax base</button>
     <button class="tab" role="tab" id="tab-plans" aria-selected="false" data-tab="plans">Plan buildout</button>
     <button class="tab" role="tab" id="tab-pace" aria-selected="false" data-tab="pace">Build-out pace</button>
+    <button class="tab" role="tab" id="tab-compare" aria-selected="false" data-tab="compare">Compare</button>
     <button class="tab" role="tab" id="tab-table" aria-selected="false" data-tab="table">All neighbourhoods</button>
     <button class="tab" role="tab" id="tab-faq" aria-selected="false" data-tab="faq">FAQ and sources</button>
   </div>
+  </nav>
 
   <section id="panel-map">
     <div class="controls">
@@ -371,6 +407,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
       <label class="chk" for="plansactive"><input type="checkbox" id="plansactive"> Only plans still building out (under 90%)</label>
     </div>
+    <p class="callout headline" id="pllede"></p>
     <div class="tablehead" style="margin-top:4px"><div><h2>Neighbourhood plans (NSPs and NASPs)</h2><div class="note">Plans with a buildout target. Click a row to see its neighbourhood on the map.</div></div><button class="btn" id="plcsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="plantable"></table></div>
     <div class="tablehead"><div><h2>Redevelopment plans (ARPs)</h2><div class="note">ARPs have no standard statistics table, so each is measured against the target it states: total units, new units since adoption, or residents at buildout.</div></div></div>
@@ -382,7 +419,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   <section id="panel-pace" hidden>
     <p class="lede">How long each statutory plan took to see its first home permit, and how quickly its planned units have been permitted since. Every greenfield plan whose whole build-out falls inside the permit data (2009 onward) is a benchmark.</p>
     <div class="tablehead" style="margin-top:4px"><div><h2>Plan approval to first home permit</h2><div class="note">Statutory plans only: area structure plans (ASP), neighbourhood area structure plans (NASP) and the City Centre ARP. Neighbourhood structure plans sit under an ASP and are listed in the table below.</div></div><div class="serieskey" id="lagkey"></div></div>
-    <div class="callout" id="lagcallout"></div>
+    <div class="callout headline" id="lagcallout"></div>
     <div class="card chart" id="lagchart"></div>
 
     <div class="tablehead"><div><h2>Build-out since first permit</h2><div class="note">Cumulative units permitted as a share of the plan's planned units. Year 1 is the calendar year of the first home permit. The shaded band is the middle half of the comparison plans (25th to 75th percentile), shown only for years at least 5 of them have reached.</div></div></div>
@@ -438,7 +475,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
       <button class="btn" id="rkcsv" type="button" style="align-self:end">Download CSV</button>
     </div>
-    <div class="callout" id="rkcallout"></div>
+    <div class="callout headline" id="rkcallout"></div>
     <div class="rankgrid">
       <div class="tablehead rk-hl"><div><h2 id="ranktitle">Ranking</h2><div class="note">Neighbourhoods ranked by units permitted in the selected period. Click a neighbourhood to see its contribution by year below.</div></div></div>
       <div class="tablehead rk-hr"><div><h2 id="leadtitle">Leaders by year</h2><div class="note">Top neighbourhoods each year for the selected type, with their share of the city total that year. Click a year to rank it.</div></div></div>
@@ -488,6 +525,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </div>
       <div class="note refdesc" id="dnrefdesc"></div>
       <div class="callout" id="dnmsg" hidden></div>
+      <p class="callout headline" id="dnlede" hidden></p>
       <div class="kpis" id="dnkpis"></div>
       <div class="card chart">
         <h3>Progress vs built density</h3>
@@ -534,6 +572,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
     </div>
     <div class="note" id="lfautonote" hidden></div>
+    <p class="callout headline" id="lflede" hidden></p>
     <div class="kpis" id="lfkpis"></div>
     <div class="mapgrid">
       <div class="mapbox">
@@ -628,6 +667,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </div>
       <div class="note refdesc" id="txrefdesc"></div>
       <div class="callout" id="txmsg" hidden></div>
+      <p class="callout headline" id="txlede" hidden></p>
       <div class="kpis" id="txkpis"></div>
       <div class="cmpgrid">
         <div class="card chart">
@@ -688,6 +728,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     </div>
     <div class="note" id="cmareanote" style="margin-top:8px">Other small municipalities is the region total minus the 14 municipalities listed; it covers the small towns, villages, summer villages and First Nations in the region.</div>
     <div class="note" id="cmstale" style="margin-top:4px" hidden></div>
+    <p class="callout headline" id="cmlede" hidden></p>
     <div class="kpis cm" id="cmkpis"></div>
 
     <div class="tablehead"><div><h2>Regional map</h2><div class="note">Uses the Intended market and Measure chosen above. Click a municipality to make it the selected Area for the whole tab. CMHC publishes the small towns, villages and First Nations only as one group, so they are shown in grey.</div></div></div>
@@ -864,6 +905,12 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   const TYPES = [["single", "Single detached", "--s1"], ["semi", "Semi-detached", "--s2"], ["row", "Row house", "--s3"], ["apartment", "Apartment / mixed use", "--s4"], ["suitesall", "Suites & garden suites", "--s5"], ["other", "Other", "--s-other"]];
   const yv = (n, y) => { const p = n.permits[y]; if (!p) return null; return { ...p, suitesall: (p.suite || 0) + (p.backyard || 0) }; };
 
+  // ---------- headline sentences
+  const B = v => `<b>${v}</b>`;
+  const vsMed = (v, med) => { if (v == null || !med) return ""; const r = v / med; return r >= 1.1 ? `${r.toFixed(1)} times the city median` : r <= 0.9 ? `${d3.format(".0%")(1 - r)} below the city median` : "close to the city median"; };
+  const pctVs = (v, med, what) => { const r = v / med - 1; return Math.abs(r) < 0.05 ? `about the same as ${what}` : `${d3.format(".0%")(Math.abs(r))} ${r > 0 ? "more" : "less"} than ${what}`; };
+  const ordWord = k => k === 1 ? "the most" : `the ${ord(k)} most`;
+
   // ---------- derived metrics per neighbourhood
   for (const n of nbs) {
     let u5 = 0, multi5 = 0, gross5 = 0;
@@ -982,9 +1029,16 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   });
 
   // ---------- tabs (deep link with #map / #plans / #compare / #table / #faq)
-  const tabs = [...document.querySelectorAll(".tab")];
+  const tabs = [...document.querySelectorAll(".tab")], grps = [...document.querySelectorAll(".grp")];
+  const GROUPS = { growth: ["map", "rankings", "cmhc"], produce: ["density", "lots", "taxbase"], plans: ["plans", "pace"], lookup: ["compare", "table"] };
+  const GRP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, ts]) => ts.map(t => [t, g])));
+  const grpLast = {};
+  grps.forEach(b => b.addEventListener("click", () => setTab(grpLast[b.dataset.grp] || GROUPS[b.dataset.grp].find(t => t !== "lots" || FRN))));
   function setTab(t) {
     tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+    const g = GRP_OF[t] || null; if (g) grpLast[g] = t;
+    grps.forEach(b => b.setAttribute("aria-current", b.dataset.grp === g ? "true" : "false"));
+    tabs.forEach(b => { b.hidden = (g ? GRP_OF[b.dataset.tab] !== g : b.dataset.tab !== "faq") || (b.dataset.tab === "lots" && !FRN); });
     ["map", "plans", "pace", "rankings", "density", "lots", "taxbase", "cmhc", "compare", "table", "faq"].forEach(k => document.getElementById("panel-" + k).hidden = k !== t);
     try { localStorage.setItem("egm-tab", t); } catch (e) {}
     if (t === "compare") renderCompare();
@@ -1117,6 +1171,13 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 
   // ---------- neighbourhood file
   let selected = null;
+  function mapLede(n) {
+    const tot = n.u5 + n.ytd;
+    if (tot <= 0) return `<p class="callout headline">No new units have been permitted in ${n.name} since ${W0}.</p>`;
+    let g = 0, multi = 0; for (let y = W0; y <= CY; y++) { const p = n.permits[y]; if (p) { g += p.units; multi += p.row + p.apartment; } }
+    const rk = n.ytd > 0 ? 1 + nbs.filter(m => m.ytd > n.ytd).length : null;
+    return `<p class="callout headline">${n.name} has had ${B(fmt(tot) + " new units")} permitted since ${W0}.${n.ytd > 0 ? ` ${B(fmt(n.ytd))} of them were permitted so far in ${CY}${rk <= 10 ? `, ${B(ordWord(rk) + " of any neighbourhood")} this year` : ""}.` : ""}${g >= 10 ? ` ${B(d3.format(".0%")(multi / g))} are row houses or apartments.` : ""}</p>`;
+  }
   function select(id) {
     selected = id; const n = byId.get(id); if (!n) return;
     nbPaths.classed("sel", f => f.properties.id === id);
@@ -1134,12 +1195,13 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <div><div class="eyebrow">Neighbourhood ${n.id} · ${n.district || ""} district · ${n.ward || ""} ward</div><h2>${n.name}</h2></div>
         <div class="chips"><span class="chip ${n.class === "Developing" ? "dev" : ""}">${n.class}</span><span class="chip">${fmt(ha)} ha</span></div>
       </header>
+      ${mapLede(n)}
       <div class="facts">
         <div><small>Population 2021</small><b>${n.pop["2021"] ? fmt(n.pop["2021"]) : "–"}</b><small>${n.pop1621 != null ? pct(n.pop1621) + " since 2016" : ""}</small></div>
         <div><small>Dwellings 2021 → est. today</small><b>${d21 ? fmt(d21) + " → " + fmt(n.dwell_est_now) : "–"}</b><small>occupied private dwellings + net permits</small></div>
         <div><small>Density today</small><b>${n.density_du_ha_est ? fmt1(n.density_du_ha_est) : "–"}</b><small>dwellings per gross ha</small></div>
         <div><small>Net units ${W0}–${LY}</small><b>${fmt(n.u5)}</b><small>${n.growth5 != null ? d3.format(".1f")(n.growth5) + "% of 2021 stock" : ""}</small></div>
-        <div><small>Units ${CY} YTD</small><b>${fmt(n.ytd)}</b><small>${n.multi5 != null && n.gross5 >= 10 ? d3.format(".0f")(n.multi5) + "% row/apt since " + W0 : ""}</small></div>
+        <div><small>Units ${CY} YTD</small><b>${fmt(n.ytd)}</b><small>${n.multi5 != null && n.gross5 >= 10 ? d3.format(".0f")(n.multi5) + "% row/apt " + W0 + "–" + LY : ""}</small></div>
         <div><small>Avg residential assessment</small><b>${n.avg_now ? money(n.avg_now) : "–"}</b><small>${n.avgchg5 != null ? pct(n.avgchg5) + " over 5 yrs" : ""}${lastA ? " · base " + money(lastA.tot_v) : ""}</small></div>
       </div>
       <div class="sect chart"><h3>Units permitted by year <small>hover a bar for detail</small></h3><div id="nbbars"></div><div class="serieskey">${keyHTML()}</div></div>
@@ -1200,7 +1262,14 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     return `<span class="flag even">≈ on plan</span>`;
   }
   let planRows = [];
+  function plansLede() {
+    const pl = document.getElementById("pllede"); if (!tracked.length) { pl.hidden = true; return; }
+    const planned = d3.sum(tracked, p => p.target.units), today = d3.sum(tracked, p => p.dwell_est_now), under = tracked.filter(p => p.buildout_pct < 90);
+    const ok = p => p.mixgap != null && p.recent_units >= 50, up = tracked.filter(p => ok(p) && p.mixgap > 10).length, dn = tracked.filter(p => ok(p) && p.mixgap < -10).length;
+    pl.innerHTML = `The ${B(tracked.length)} neighbourhood plans with a buildout target plan for ${B(fmt(planned))} homes. About ${B(fmt(Math.round(today)))} exist today (${B(d3.format(".0%")(today / planned))}). ${B(under.length)} plans are still under 90% built, with ${B(fmt(Math.round(d3.sum(under, p => Math.max(0, p.remaining_units)))))} homes left to build between them. Since 2015, ${B(up)} plans have been built ${B("denser")} than planned and ${B(dn)} ${B("less dense")}.`;
+  }
   function renderPlans() {
+    plansLede();
     const key = planSort.value;
     const val = p => key === "units" ? p.target.units : key === "upnrha" ? p.target.upnrha : key === "mixgap" ? (p.mixgap ?? -999) : key === "recent" ? p.recent : p[key];
     const rows = planRows = tracked.filter(p => !planActive.checked || p.buildout_pct < 90).sort((a, b) => key === "buildout_pct" ? d3.ascending(val(a), val(b)) : d3.descending(val(a), val(b)));
@@ -1487,6 +1556,14 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       [rentAptLFY == null ? "–" : fmt(rentAptLFY), `Purpose-built rental apartment starts, ${LFY}`],
     ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
 
+    { const cl = document.getElementById("cmlede"); cl.hidden = cur == null;
+      if (cur != null) {
+        const span = lastMon() === 12 ? `in ${lastY()}` : `from January to ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][lastMon() - 1]} ${lastY()}`;
+        const sh = stAll[LFY] && rentLFY != null ? rentLFY / stAll[LFY] : null;
+        cl.innerHTML = `${geoName} had ${B(fmt(cur))} ${mk === "All" ? "" : MKLABEL[mk] + " "}housing starts ${span}` +
+          (prev ? `, ${B(Math.abs(cur / prev - 1) < 0.01 ? "about the same as" : d3.format(".0%")(Math.abs(cur / prev - 1)) + (cur < prev ? " fewer" : " more") + " than")} in the same months of ${lastY() - 1}.` : ".") +
+          (mk === "All" && sh != null ? ` ${B(sh >= 0.48 && sh <= 0.52 ? "Half" : d3.format(".0%")(sh))} of ${LFY}'s starts were purpose-built rentals.` : "");
+      } }
     // main chart: measure by dwelling type
     const mainSeries = CM_TYPES.map(([t, l, c]) => ({ key: t, label: l, color: css(c), values: null }));
     let cats, tipTitle, xlab, xticks;
@@ -2094,6 +2171,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       [p.far != null ? p.far.toFixed(2) : "n/a", "Floor area ratio"],
     ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
 
+    const dl = document.getElementById("dnlede"); dl.hidden = !has;
+    if (has) dl.innerHTML = `${n.name}'s finished housing is built at ${B(fmt(Math.round(p.built_density)) + " homes per hectare")}, ${B(ord(rkD.get(hlId)) + " of " + PALL.length)} neighbourhoods and ${B(vsMed(p.built_density, medBD))}.` +
+      (n.buildout != null && n.buildout < 90 && p.gross_density != null ? ` Across its whole area it is still ${B(fmt1(p.gross_density) + " homes per hectare")}, because only ${B(d3.format(".0f")(Math.max(0, n.buildout)) + "%")} of its plan is built.` : "");
     const pts = PALL.filter(m => m.buildout != null && (clsOk(m, dnCls) || m.id === hlId)).map(m => ({ n: m, x: m.buildout, y: bdOf(m) }));
     scatter(document.getElementById("dnscatter"), pts, hlId, medBD);
 
@@ -2176,6 +2256,10 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       [vcell("condo"), `Typical condo value, ${PA.roll_year} roll`],
     ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
 
+    const tl = document.getElementById("txlede"); tl.hidden = !has;
+    if (has) { const th = tphomeOf(n), tp = p.res_tax_per_ha;
+      tl.innerHTML = `${n.name}'s housing produces ${B(money0(tp) + " in municipal tax per hectare")}, ${B(ord(rkT.get(hlId)) + " of " + TALL.length)} neighbourhoods and ${B(vsMed(tp, medTPH))}.` +
+        (th != null && medTHome ? ` Per home it is ${B(money0(th))}, ${B(Math.abs(th / medTHome - 1) < 0.05 ? "close to the city median" : d3.format(".0%")(Math.abs(th / medTHome - 1)) + (th < medTHome ? " below" : " above") + " the city median")}${tp > medTPH && th < medTHome * 0.95 ? ", because its homes are smaller and assessed lower" : ""}.` : ""); }
     renderRefControls("tx");
     const RS = refSet(paTaxOk, tphaOf, txCls);
     document.getElementById("txrefdesc").textContent = RS.desc;
@@ -2285,6 +2369,16 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       return `<div class="kpi"><small>${lab ? lab + " (" + (k === "area" ? AU() : LU()) + ")" : x[1]()}</small><b>${v == null ? "–" : x[3](v)}</b><small>${st ? hl.name : `${hl.name}: fewer than ${FR.min_n} lots`} · city ${c == null ? "–" : x[3](c)}</small></div>`;
     });
     document.getElementById("lfkpis").innerHTML = kp.join("");
+    { const ll = document.getElementById("lflede"), W = LF_M[0], T = LF_M.find(y => y[0] === "taxlen");
+      const tn = lfType === "all_res" ? "residential lots" : LF_TYPES[lfType].toLowerCase() + " lots", w = st ? W[2](st) : null, wc = C ? W[2](C) : null;
+      ll.hidden = w == null || wc == null; ll.innerHTML = "";
+      if (!ll.hidden) {
+        const d = w - wc, unit = ft() ? (Math.abs(d) >= 1.5 ? "feet" : "foot") : (Math.abs(d) >= 1.5 ? "metres" : "metre");
+        const cmp = Math.abs(d) < (ft() ? 0.5 : 0.15) ? "the same as" : `${fmt1(Math.abs(d))} ${unit} ${d < 0 ? "narrower than" : "wider than"}`;
+        const tv = T[2](st), tc = T[2](C);
+        ll.innerHTML = `${hl.name}'s ${tn} have a median width of ${B(fmt1(w) + (ft() ? " feet" : " metres"))}, ${B(cmp)} ${tn} citywide.` +
+          (tv != null && tc ? ` They produce ${B("$" + fmt(tv) + " in municipal tax per " + (ft() ? "foot" : "metre") + " of frontage")}, ${B(pctVs(tv, tc, "the city median"))} for ${tn}.` : "");
+      } }
 
     // map
     if (!lfMapReady) initLfMap();
