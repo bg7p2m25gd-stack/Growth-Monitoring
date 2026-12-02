@@ -5,7 +5,8 @@
 <title>Edmonton Growth Monitor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Orbitron:wght@800&display=swap">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem("egm-theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
+<script>try { window.EGM_FIRST = !Object.keys(localStorage).some(k => k.startsWith("egm-")); } catch (e) { window.EGM_FIRST = false; }
+try { document.documentElement.dataset.theme = localStorage.getItem("egm-theme") === "light" ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
 /* Layout: a planning-office console. Header band with city totals, working tabs below.
@@ -173,7 +174,23 @@ select, input[type="search"] { background: var(--panel); border: 1px solid var(-
 .mix i:first-child { border-radius: 3px 0 0 3px; } .mix i:last-child { border-radius: 0 3px 3px 0; }
 
 /* tables */
-.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); position: relative; }
+.tablewrap.more-r { box-shadow: inset -14px 0 12px -12px rgba(0, 0, 0, 0.55); }
+.scrollhint { display: none; font-size: 12px; color: var(--ink-3); margin: 4px 0 0; }
+@media (max-width: 700px) {
+  .tablewrap.more-r + .scrollhint, .chartscroll + .scrollhint { display: block; }
+  .tablewrap td:first-child, .tablewrap th:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+  .tablewrap thead th:first-child { z-index: 3; }
+  .tablewrap.scrolled td:first-child, .tablewrap.scrolled th:first-child { box-shadow: 6px 0 8px -6px rgba(0, 0, 0, 0.55); }
+  #ranktable td:first-child, #ranktable th:first-child { min-width: 2.6em; max-width: 2.6em; width: 2.6em; box-sizing: border-box; padding-right: 4px; }
+  #ranktable td:nth-child(2), #ranktable th:nth-child(2) { position: sticky; left: 2.6em; z-index: 1; background: var(--panel); white-space: normal; min-width: 9em; }
+  #ranktable thead th:nth-child(2) { z-index: 3; }
+  #ranktable.scrolled td:first-child, #ranktable.scrolled th:first-child { box-shadow: none; }
+  .tablewrap.scrolled #ranktable td:nth-child(2), .tablewrap.scrolled #ranktable th:nth-child(2) { box-shadow: 6px 0 8px -6px rgba(0, 0, 0, 0.55); }
+  .tablewrap.scrolled #ranktable td:first-child, .tablewrap.scrolled #ranktable th:first-child { box-shadow: none; }
+  .chartscroll { overflow-x: auto; }
+  .chartscroll > svg { min-width: 640px; }
+}
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--rule-2); white-space: nowrap; }
 th { font: 600 11.5px var(--f-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); position: sticky; top: 0; background: var(--panel); cursor: pointer; user-select: none; vertical-align: bottom; }
@@ -233,6 +250,13 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 #contribtable tr.sel td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
 .btn { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--ink); }
 .btn:hover { border-color: var(--ink-3); }
+.welcome { position: relative; margin: 0 0 20px; padding: 16px 44px 14px 18px; background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--accent); }
+:root:not([data-theme="light"]) .welcome { border-left-color: var(--accent-soft); }
+.welcome h2 { font-size: 18px; margin: 0 0 8px; }
+.welcome ol { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--ink-2); max-width: 95ch; }
+.welcome li { margin: 4px 0; } .welcome li b { color: var(--ink); }
+.welcomex { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; background: transparent; color: var(--ink-2); font-size: 22px; line-height: 1; cursor: pointer; border-radius: 4px; }
+.welcomex:hover { color: var(--ink); background: var(--rule-2); }
 .callout { font-size: 15px; color: var(--ink-2); max-width: 80ch; margin: 4px 0 12px; }
 .callout b { color: var(--ink); font-family: var(--f-data); font-weight: 500; }
 .catch td, .catch th { padding: 6px 8px; }
@@ -383,6 +407,16 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   </div>
   </nav>
 
+  <aside class="welcome" id="welcome" hidden aria-label="About this site">
+    <button class="welcomex" id="welcomex" type="button" aria-label="Close this introduction">×</button>
+    <h2>New here? Three things to know</h2>
+    <ol>
+      <li><b>What it is.</b> A monitor of where Edmonton is adding homes, what that growth produces and how statutory plans are tracking, built from City of Edmonton, CMHC and Statistics Canada data.</li>
+      <li><b>Pick a neighbourhood</b> by clicking the map or typing in the box on any tab. Your choice follows you from tab to tab, and <i>Copy link</i> shares exactly what you are looking at.</li>
+      <li><b>Words with a dotted underline</b> explain themselves when you hover or tap. Sources and methods are under <a href="#faq" data-goto="faq">FAQ &amp; sources</a>.</li>
+    </ol>
+  </aside>
+
   <section id="panel-map">
     <div class="controls">
       <label for="metric">Colour neighbourhoods by
@@ -468,7 +502,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
     </div>
     <div class="pacegrid">
-      <div class="card chart"><div class="serieskey" id="pacekey"></div><div id="pacechart"></div></div>
+      <div class="card chart"><div class="serieskey" id="pacekey"></div><div id="pacechart" class="chartscroll"></div><div class="scrollhint">Swipe sideways to see the whole chart →</div></div>
       <div class="card" id="catchup"></div>
     </div>
 
@@ -818,7 +852,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
       <div class="picks" id="picks"></div>
     </div>
-    <div class="card"><div class="tablehead" style="margin:0 0 8px"><h3 style="font-size:18px">Key figures</h3><button class="btn" id="cmcsv2" type="button">Download CSV</button></div><div style="overflow-x:auto"><table id="cmptable" class="cmptable"></table></div></div>
+    <div class="card"><div class="tablehead" style="margin:0 0 8px"><h3 style="font-size:18px">Key figures</h3><button class="btn" id="cmcsv2" type="button">Download CSV</button></div><div class="tablewrap" style="border:0"><table id="cmptable" class="cmptable"></table></div></div>
     <div class="card chart" style="margin-top:20px">
       <div class="tablehead" style="margin:0 0 4px"><div><h3 style="font-size:18px">Net units permitted per year</h3><div class="note">One small chart per neighbourhood. <span id="cmpcy"></span> is the year to date. Hover a bar for the figure.</div></div>
         <label class="note" for="cmpscale">Scale <select id="cmpscale"><option value="shared">Same for all (compare sizes)</option><option value="own">Each its own (compare shapes)</option></select></label></div>
@@ -927,6 +961,10 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 
 <script>
 (async function () {
+  if (window.EGM_FIRST) {
+    const wl = document.getElementById("welcome"); wl.hidden = false;
+    document.getElementById("welcomex").addEventListener("click", () => { wl.hidden = true; try { localStorage.setItem("egm-welcome", "closed"); } catch (e) {} });
+  }
   const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f"), pct = v => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : "") + d3.format(".1f")(v) + "%";
   const money = v => v >= 1e9 ? "$" + d3.format(".1f")(v / 1e9) + "B" : v >= 1e6 ? "$" + d3.format(".0f")(v / 1e6) + "M" : "$" + d3.format(",.0f")(v);
   const dash = v => v == null || !isFinite(v) ? "–" : v;
@@ -1883,6 +1921,15 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     const back = document.getElementById("cmfileregion");
     if (back) back.addEventListener("click", e => { e.preventDefault(); cmEls[0].value = "cma"; cmEls[0].dispatchEvent(new Event("change")); });
   }
+
+  // ---------- table scroll edges (phones): shadow while more is off-screen
+  function tableEdges(w) { const more = w.scrollLeft + w.clientWidth < w.scrollWidth - 2; w.classList.toggle("more-r", more); w.classList.toggle("scrolled", w.scrollLeft > 2); }
+  document.querySelectorAll(".tablewrap").forEach(w => {
+    if (!w.parentElement.classList.contains("rankgrid") && !(w.nextElementSibling && w.nextElementSibling.classList.contains("scrollhint"))) w.insertAdjacentHTML("afterend", `<div class="scrollhint">Swipe the table sideways for more columns →</div>`);
+    w.addEventListener("scroll", () => tableEdges(w), { passive: true });
+    new MutationObserver(() => tableEdges(w)).observe(w, { childList: true, subtree: true });
+    new ResizeObserver(() => tableEdges(w)).observe(w);
+  });
 
   // ---------- rankings
   const RK_TYPES = [["units", "All housing types"], ["single", "Single detached"], ["semi", "Semi-detached"], ["row", "Row house"], ["apartment", "Apartment & mixed use"], ["suite", "Secondary suites"], ["backyard", "Garden & garage suites"]];
