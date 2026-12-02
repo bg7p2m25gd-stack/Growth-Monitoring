@@ -158,6 +158,14 @@ and the tab says which areas were not refreshed.
   and lot, skipping lots with more than one matching account. Tax = assessed value × the residential municipal rate
   (education tax excluded). Tax per metre of frontage and per hectare are total tax ÷ total width or total lot area;
   medians are used only for per-lot values. The site converts to feet and acres.
+- **Over time**: each lot is dated by the year its subdivision plan was registered, read from the plan number
+  (7-digit plan numbers start with the two-digit year from about 1975; houses followed a median of 1 year later in
+  every decade), or, on older plans, by the year its house was built. A house built in 1975 or later on a lot from an
+  older plan is a rebuild, so the lot's date is unknown and it is left out (about 10,000 lots). **Infill** = a lot
+  created at least 15 years after its neighbourhood's median lot year; the site shows the infill line from 2005, as
+  earlier "infill" is mostly late lots in large suburbs. Years need 30 lots. Only today's lots are seen: lots later
+  split or consolidated appear as their newer pieces, so older periods are slightly under-represented. Tax by decade is
+  what those lots pay on today's roll, not what they paid when new.
 - A statistic needs at least 20 lots of the type. Width bands are under 6 m, 6–7, 7–8, 8–10 and 10 m and over.
 - **Curb check**: for typed lots at least 95% rectangular, lot edges whose midpoint is within 12 m of a mapped curb,
   with both ends within 15 m and within 20° of parallel, are added up and compared with the width. Citywide 89% of

@@ -171,6 +171,9 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
 /* compare */
 .cmpgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 @media (max-width: 1000px) { .cmpgrid { grid-template-columns: minmax(0, 1fr); } }
+td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.6; max-width: 180px; white-space: normal; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+@media (min-width: 1001px) { .lfgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } }
 .pacegrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 1000px) { .pacegrid { grid-template-columns: minmax(0, 1fr); } }
 .cmhcgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
@@ -540,6 +543,41 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
     <div class="cmpgrid">
       <div class="tablewrap"><table id="lfcmp"></table></div>
       <div class="tablewrap"><table id="lfbands"></table></div>
+    </div>
+
+    <div class="tablehead"><div><h2>How lots have changed over time</h2><div class="note" id="lftimenote"></div></div></div>
+    <div class="cmpgrid">
+      <div class="card chart">
+        <h3>Lot width by year the lot was created</h3>
+        <div class="note">All house lots. Line = median; shaded = middle 80% of lots in new areas. Hover for detail.</div>
+        <div class="serieskey"><span><i class="sw" style="background:var(--s1)"></i>New areas</span><span><i class="sw" style="background:var(--s3)"></i>Infill in established areas (from 2005)</span></div>
+        <div id="lfwidthtime"></div>
+      </div>
+      <div class="card chart">
+        <h3>Lot width by housing type, since 2009</h3>
+        <div class="note">Median width of lots for new single, semi and row houses, by year the lot was created.</div>
+        <div class="serieskey"><span><i class="sw" style="background:var(--s1)"></i>Single detached</span><span><i class="sw" style="background:var(--s2)"></i>Semi-detached</span><span><i class="sw" style="background:var(--s3)"></i>Row house</span></div>
+        <div id="lftypetime"></div>
+      </div>
+    </div>
+    <div class="card chart" style="margin-top:20px">
+      <h3 id="lfbandtitle">Share of new lots by width</h3>
+      <div class="note" id="lfbandnote"></div>
+      <div class="serieskey" id="lfbandkey"></div>
+      <div id="lfbandtime"></div>
+    </div>
+    <div class="cmpgrid lfgrid" style="margin-top:20px">
+      <div class="card chart">
+        <h3 id="lfnbtimetitle">Lot width by period</h3>
+        <div class="note">Median width of house lots created in each five-year period, highlighted neighbourhood against the city.</div>
+        <div class="serieskey" id="lfnbtimekey"></div>
+        <div id="lfnbtime"></div>
+      </div>
+      <div class="card">
+        <h3>Lots by decade created, with today's tax</h3>
+        <div class="note" id="lfdecnote"></div>
+        <div class="tablewrap" style="margin-top:8px"><table id="lfdecades"></table></div>
+      </div>
     </div>
 
     <div class="tablehead"><div><h2 id="lfranktitle">Ranking</h2><div class="note">Neighbourhoods with at least 20 lots of the selected type. Click a row to highlight it.</div></div><button class="btn" id="lfcsv" type="button">Download CSV</button></div>
@@ -2082,6 +2120,7 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
     ["taxlen", () => `Municipal tax per ${LU() === "ft" ? "foot" : "metre"} of frontage`, s => s.fiscal ? perLenU(s.fiscal.tax_per_m) : null, d0, 1],
     ["taxarea", () => `Municipal tax per ${PAU()} of lot`, s => s.fiscal ? perAreaU(s.fiscal.tax_per_ha) : null, d0, 1],
     ["value", () => "Median assessed value", s => s.fiscal ? s.fiscal.value_med : null, d0, 1],
+    ["year", () => "Median year lots were created", s => s.year_med, v => String(Math.round(v))],
   ];
   const lfM = () => LF_M.find(m => m[0] === lfMeasure) || LF_M[0];
   const lfStat = (id, t = lfType) => { const r = FRN && FRN[id]; return r ? r[t] : null; };
@@ -2147,9 +2186,15 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
     const cell = (s, x) => { const v = s ? x[2](s) : null; return `<td class="n">${v == null ? "–" : x[3](v)}</td>`; };
     const cmpRows = [["Lots measured", s => s ? fmt(s.n) : "–"], ...LF_M.map(x => [x[1](), s => { const v = s ? x[2](s) : null; return v == null ? "–" : x[3](v); }]),
       ["Median municipal tax per lot", s => s && s.fiscal ? d0(s.fiscal.tax_med) : "–"]];
-    document.getElementById("lfcmp").innerHTML = ids.length ? head + `<tbody>${cmpRows.map(([l, g]) => `<tr><td>${l}</td>${ids.map(i => `<td class="n">${g(lfStat(i))}</td>`).join("")}<td class="n">${g(C)}</td></tr>`).join("")}</tbody>` : `<tbody><tr><td>Add neighbourhoods to compare.</td></tr></tbody>`;
+    const missing = (i, rows) => { const r = FRN[i] || {}, has = ["single", "semi", "row", "all_res"].filter(t => t !== lfType && r[t]);
+      return `<td class="lfnone" rowspan="${rows}">Fewer than ${FR.min_n} ${lfType === "all_res" ? "residential" : LF_TYPES[lfType].toLowerCase()} lots.${has.length ? `<br>Show: ${has.map(t => `<button type="button" class="linkbtn" data-lftype="${t}">${LF_TYPES[t]} (${fmt(r[t].n)})</button>`).join(" ")}` : ""}</td>`; };
+    const cmpBody = (rows, cellFor, cityFor) => `<tbody>${rows.map((l, k) => `<tr><td>${l}</td>${ids.map(i => lfStat(i) ? `<td class="n">${cellFor(lfStat(i), k)}</td>` : k === 0 ? missing(i, rows.length) : "").join("")}<td class="n">${cityFor(k)}</td></tr>`).join("")}</tbody>`;
+    document.getElementById("lfcmp").innerHTML = ids.length ? head + cmpBody(cmpRows.map(r => r[0]), (st_, k) => cmpRows[k][1](st_), k => cmpRows[k][1](C)) : `<tbody><tr><td>Add neighbourhoods to compare.</td></tr></tbody>`;
     const bl = bandLabels(), bshare = (s, k) => s ? `${fmt(s.width_bands[k])} <small class="note">${d3.format(".0%")(s.width_bands[k] / s.n)}</small>` : "–";
-    document.getElementById("lfbands").innerHTML = ids.length ? head.replace("<th></th>", "<th>Lot width</th>") + `<tbody>${bl.map((l, k) => `<tr><td>${l}</td>${ids.map(i => `<td class="n">${bshare(lfStat(i), k)}</td>`).join("")}<td class="n">${bshare(C, k)}</td></tr>`).join("")}</tbody>` : "";
+    document.getElementById("lfbands").innerHTML = ids.length ? head.replace("<th></th>", "<th>Lot width</th>") + cmpBody(bl, (st_, k) => bshare(st_, k), k => bshare(C, k)) : "";
+    document.querySelectorAll("#lfcmp [data-lftype], #lfbands [data-lftype]").forEach(b => b.addEventListener("click", () => { lfType = b.dataset.lftype; document.getElementById("lftype").value = lfType; lfSave(); renderLots(); }));
+
+    renderLotsTime();
 
     // ranking
     document.getElementById("lfranktitle").textContent = `${LF_TYPES[lfType]}: ranking by ${m[1]().replace(/^Median /, "median ").replace(/^Municipal/, "municipal").replace(/^Lots/, "lots")}`;
@@ -2159,6 +2204,86 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
     if (!cols.some(c => c[0] === lfSt.k)) lfSt.k = "v";
     lfRows = rtable(document.getElementById("lfrank"), cols, rows, lfSt, renderLots);
     document.getElementById("lfnotes").innerHTML = `Width is the short side of the smallest rectangle that fits around each lot, so on a regular lot it is the street frontage. Housing types come from building permits since ${2009} and from row-housing zones, so neighbourhoods built before then are mostly unlabelled: use "All residential lots" there. The figures come from the City's mapping outlines, not survey plans. Tax is municipal only (education tax excluded), for finished homes on the ${FR.roll_year} roll, and the per-${LU() === "ft" ? "foot" : "metre"} and per-${PAU()} figures are totals divided by totals. Lot outlines downloaded ${FR.lots_downloaded}.`;
+  }
+  // over-time charts
+  function bandLine(el, series, opts) {
+    // series: [{name, color, pts:[{x, v, lo, hi, tip}], band}]
+    const W = opts.w || 560, H = opts.h || 240, m = { t: 10, r: 12, b: 24, l: 44 };
+    const xs = [...new Set(series.flatMap(s => s.pts.map(p => +p.x)))].sort((a, b) => a - b);
+    const x = d3.scaleLinear().domain(d3.extent(xs)).range([m.l, W - m.r]);
+    const vals = series.flatMap(s => s.pts.flatMap(p => [p.v, p.lo, p.hi])).filter(v => v != null);
+    const y = d3.scaleLinear().domain([0, d3.max(vals) || 1]).nice(5).range([H - m.b, m.t]);
+    const s = d3.select(el).html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", opts.aria);
+    s.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", d => y(d)).attr("y2", d => y(d));
+    s.append("g").selectAll("text").data(y.ticks(5)).join("text").attr("x", m.l - 6).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(opts.yf);
+    s.append("g").selectAll("text").data(x.ticks(W < 500 ? 5 : 8).filter(Number.isInteger)).join("text").attr("x", d => x(d)).attr("y", H - 6).attr("text-anchor", "middle").text(d => d);
+    for (const sr of series.filter(q => q.band)) {
+      const pts = sr.pts.filter(p => p.lo != null);
+      s.append("path").attr("fill", sr.color).attr("fill-opacity", 0.14).attr("d", d3.area().x(p => x(+p.x)).y0(p => y(p.lo)).y1(p => y(p.hi))(pts));
+    }
+    for (const sr of series) s.append("path").attr("fill", "none").attr("stroke", sr.color).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("d", d3.line().defined(p => p.v != null).x(p => x(+p.x)).y(p => y(p.v))(sr.pts));
+    const cross = s.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", css("--ink-3")).attr("stroke-dasharray", "2 2").attr("display", "none");
+    const dots = series.map(sr => s.append("circle").attr("r", 4).attr("fill", sr.color).attr("stroke", css("--panel")).attr("stroke-width", 2).attr("display", "none"));
+    s.append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b).attr("fill", "transparent")
+      .on("mousemove", function (e) {
+        const [mx] = d3.pointer(e, this), xv = x.invert(mx), xi = xs.reduce((a, b) => Math.abs(b - xv) < Math.abs(a - xv) ? b : a);
+        cross.attr("x1", x(xi)).attr("x2", x(xi)).attr("display", null);
+        series.forEach((sr, k) => { const p = sr.pts.find(q => +q.x === xi); dots[k].attr("display", p && p.v != null ? null : "none"); if (p && p.v != null) dots[k].attr("cx", x(xi)).attr("cy", y(p.v)); });
+        showTip(e, `<b>${opts.xl ? opts.xl(xi) : xi}</b>` + series.map(sr => { const p = sr.pts.find(q => +q.x === xi); return `<div class="r"><span><i class="sw" style="background:${sr.color}"></i>${sr.name}</span><span>${p && p.v != null ? (p.tip || opts.tf(p.v)) : "–"}</span></div>`; }).join(""));
+      })
+      .on("mouseleave", () => { cross.attr("display", "none"); dots.forEach(d => d.attr("display", "none")); hideTip(); });
+  }
+  function shareBars(el, rows, cols, opts) {
+    // rows: [{x, counts:[...]}]; 100% stacked columns
+    const W = opts.w || 1100, H = opts.h || 220, m = { t: 8, r: 8, b: 24, l: 40 };
+    const x = d3.scaleBand().domain(rows.map(r => r.x)).range([m.l, W - m.r]).padding(0.18), y = d3.scaleLinear().domain([0, 1]).range([H - m.b, m.t]);
+    const s = d3.select(el).html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", opts.aria);
+    s.append("g").selectAll("text").data([0, 0.5, 1]).join("text").attr("x", m.l - 6).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(d3.format(".0%"));
+    const every = Math.ceil(rows.length / (W / 44));
+    s.append("g").selectAll("text").data(rows.filter((r, i) => i % every === 0 || i === rows.length - 1)).join("text").attr("x", r => x(r.x) + x.bandwidth() / 2).attr("y", H - 6).attr("text-anchor", "middle").text(r => r.x);
+    for (const r of rows) {
+      const tot = d3.sum(r.counts) || 1; let acc = 0;
+      r.counts.forEach((c, k) => { const y0 = y(acc / tot), y1 = y((acc + c) / tot), h = Math.max(0, y0 - y1 - (acc > 0 ? 1 : 0)); acc += c; if (h > 0) s.append("rect").attr("x", x(r.x)).attr("width", x.bandwidth()).attr("y", y1).attr("height", h).attr("fill", cols[k]); });
+      s.append("rect").attr("x", x(r.x) - 1).attr("width", x.bandwidth() + 2).attr("y", m.t).attr("height", H - m.t - m.b).attr("fill", "transparent")
+        .on("mousemove", e => showTip(e, `<b>${r.x}</b>` + r.counts.map((c, k) => `<div class="r"><span><i class="sw" style="background:${cols[k]}"></i>${opts.labels[k]}</span><span>${d3.format(".0%")(c / tot)} (${fmt(c)})</span></div>`).slice().reverse().join("") + `<div class="r"><span>Lots</span><span>${fmt(tot)}</span></div>`))
+        .on("mouseleave", hideTip);
+    }
+  }
+  function renderLotsTime() {
+    const O = FR.over_time; if (!O) return;
+    const nar = innerWidth < 600, cw = nar ? 420 : 560, yf = v => d3.format(".0f")(v);
+    const wTip = r => `${f1(lenU(r[2]))} ${LU()} · ${f0(areaU(r[5]))} ${AU()} · ${fmt(r[0])} lots`;
+    const nw = O.by_year.new, inf = O.by_year.infill;
+    document.getElementById("lftimenote").textContent = `Each lot is dated by the year its subdivision plan was registered (plan numbers carry the year from ${O.plan_year_from}), or before that by the year its house was built. Houses rebuilt on lots from older plans are left out, because the lot's own date is unknown. Infill = a lot created at least ${O.infill_gap} years after most of its neighbourhood. Years with fewer than ${O.min_n} lots are not shown. Widths in ${LU() === "ft" ? "feet" : "metres"}.`;
+    bandLine(document.getElementById("lfwidthtime"), [
+      { name: "New areas", color: css("--s1"), band: true, pts: Object.entries(nw).map(([k, r]) => ({ x: k, v: lenU(r[2]), lo: lenU(r[1]), hi: lenU(r[3]), tip: wTip(r) })) },
+      { name: "Infill", color: css("--s3"), pts: Object.entries(inf).filter(([k]) => +k >= 2005).map(([k, r]) => ({ x: k, v: lenU(r[2]), tip: wTip(r) })) },
+    ], { w: cw, h: 260, yf, tf: v => f1(v), aria: "Median lot width by year the lot was created, new areas and infill" });
+    const T = O.by_type, tTip = r => `${f1(lenU(r[1]))} ${LU()} · ${f0(areaU(r[2]))} ${AU()} · ${fmt(r[0])} lots`;
+    bandLine(document.getElementById("lftypetime"), [["single", "Single detached", "--s1"], ["semi", "Semi-detached", "--s2"], ["row", "Row house", "--s3"]].map(([k, nm, c]) =>
+      ({ name: nm, color: css(c), pts: Object.entries(T[k] || {}).map(([y, r]) => ({ x: y, v: lenU(r[1]), tip: tTip(r) })) })), { w: cw, h: 260, yf, tf: v => f1(v), aria: "Median lot width by housing type and year the lot was created" });
+    // width bands, following the housing type control
+    const B = O.bands[lfType] || {}, bl = bandLabels(), bcols = ["--seq-7", "--seq-6", "--seq-4", "--seq-3", "--seq-1"].map(css);
+    document.getElementById("lfbandtitle").textContent = `Share of new ${lfType === "all_res" ? "house" : LF_TYPES[lfType].toLowerCase()} lots by width`;
+    document.getElementById("lfbandnote").textContent = lfType === "all_res" ? `All house lots by year the lot was created, from ${O.plan_year_from}. Follows the housing type chosen above.` : `By year the lot was created, from 2009 (housing types come from permits). Follows the housing type chosen above.`;
+    document.getElementById("lfbandkey").innerHTML = bl.map((l, k) => `<span><i class="sw" style="background:${bcols[k]}"></i>${l}</span>`).join("");
+    shareBars(document.getElementById("lfbandtime"), Object.entries(B).map(([y, c]) => ({ x: y, counts: c })), bcols, { w: nar ? 420 : 1100, h: nar ? 200 : 220, labels: bl, aria: "Share of new lots in each width band by year" });
+    // highlighted neighbourhood vs city, 5-year periods
+    const hl = byId.get(hlId), np = (FRN[hlId] || {}).by_period || {}, cp = FR.city.by_period || {};
+    document.getElementById("lfnbtimetitle").textContent = `Lot width by period: ${hl.name}`;
+    document.getElementById("lfnbtimekey").innerHTML = `<span><i class="sw" style="background:var(--s3)"></i>${hl.name}</span><span><i class="sw" style="background:var(--s-other)"></i>City</span>`;
+    const pTip = r => `${f1(lenU(r[1]))} ${LU()} · ${fmt(r[0])} lots`;
+    const keys = Object.keys(cp).filter(k => +k >= 1900);
+    if (!Object.keys(np).length) document.getElementById("lfnbtime").innerHTML = `<div class="note">${hl.name} has too few dated house lots to chart.</div>`;
+    else bandLine(document.getElementById("lfnbtime"), [
+      { name: hl.name, color: css("--s3"), pts: keys.map(k => np[k] ? { x: k, v: lenU(np[k][1]), tip: pTip(np[k]) } : { x: k, v: null }) },
+      { name: "City", color: css("--s-other"), pts: keys.map(k => ({ x: k, v: lenU(cp[k][1]), tip: pTip(cp[k]) })) },
+    ], { w: cw, h: 240, yf, tf: v => f1(v), xl: k => `${k}–${String(+k + 4).slice(2)}`, aria: `Median lot width by five-year period, ${hl.name} and the city` });
+    // decades table
+    const DC = O.by_decade, dd = Object.values(DC).map(r => lenU(r.depth_med));
+    document.getElementById("lfdecnote").textContent = `All house lots, medians. Depth has stayed between ${f1(d3.min(dd))} and ${f1(d3.max(dd))} ${LU()} in every decade, so lots have shrunk almost entirely in width. Tax is what finished homes on these lots pay on the current roll, not what they paid when new.`;
+    document.getElementById("lfdecades").innerHTML = `<thead><tr><th>Created</th><th class="n">Lots</th><th class="n">Width ${LU()}</th><th class="n">Area ${AU()}</th><th class="n">Tax per ${LU() === "ft" ? "ft" : "m"}</th><th class="n">Tax per ${PAU()}</th></tr></thead><tbody>` +
+      Object.entries(DC).map(([k, r]) => `<tr><td>${k}s</td><td class="n">${fmt(r.n)}</td><td class="n">${f1(lenU(r.width_med))}</td><td class="n">${f0(areaU(r.area_med))}</td><td class="n">${r.fiscal ? d0(perLenU(r.fiscal.tax_per_m)) : "–"}</td><td class="n">${r.fiscal ? d0(perAreaU(r.fiscal.tax_per_ha)) : "–"}</td></tr>`).join("") + "</tbody>";
   }
   function renderLfPicks() {
     document.getElementById("lfpicks").innerHTML = lfPicks.map((id, i) => `<span class="pick">${byId.get(id).name}<button type="button" aria-label="Remove ${byId.get(id).name}" data-i="${i}">×</button></span>`).join("");
@@ -2201,7 +2326,7 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
     `<b>Mix vs plan</b> compares the plan's low-density (single/semi-detached) share of units with the share of units actually permitted in the plan area since 2015. More than 10 points below plan is flagged "denser than plan"; more than 10 points above, "less dense than plan".`,
     `<b>Classification</b> (Developing / Redeveloping / Industrial) comes from the City's neighbourhood classification on development permits. Redeveloping covers mature and established neighbourhoods.`,
     PA ? `<b>Density and tax base</b>: <a href="${PA.sources.current}" target="_blank" rel="noopener">Property Assessment Data (current)</a> and <a href="${PA.sources.historical}" target="_blank" rel="noopener">Property Assessment Data (historical)</a> for lots, values and land use; <a href="${PA.sources.info}" target="_blank" rel="noopener">Property Information</a> for lot sizes and building details; and <a href="${PA.sources.tax}" target="_blank" rel="noopener">Property and Education Tax Rates</a> for the municipal rates. Figures use the ${PA.roll_year} roll, with conditions as of ${PA.condition_date}.` : `The density and tax figures come from the City of Edmonton's Property Assessment Data, Property Information and Property and Education Tax Rates open data. They are not available right now.`,
-    FRN ? `<b>Lots &amp; frontage</b>: lot outlines from the City of Edmonton's public map server ("Title Lots" layer, downloaded ${FR.lots_downloaded}), each placed in a neighbourhood by its centre point. Width is the short side of the smallest rectangle that fits around the lot and depth the long side; on a regular lot the width is the street frontage. Lots that fill less than ${d3.format(".0%")(FR.irregular_below)} of that rectangle (pie, flag and curved lots) are counted as irregular and left out of the widths. Housing type comes from, in order: the row-housing zones (${FR.row_zones.join(", ")}); a new single, semi or row permit at the lot's address (<a href="${S.building_permits}" target="_blank" rel="noopener">building permits</a>, 2009 onward); or a neighbouring lot's semi or row permit, for buildings split across several titles. A semi or row building that sits whole on one lot ${FR.whole_building_min_m} m or wider is left out of the per-lot figures. Lots with no type count only under "All residential lots", so neighbourhoods built before 2009 are mostly unlabelled. Value and tax are for finished homes on the ${FR.roll_year} assessment roll, matched to the lot by plan, block and lot: assessed value times the residential municipal rate (education tax excluded). Tax per foot of frontage and per acre are total tax divided by total width or total lot area. Statistics need at least ${FR.min_n} lots. As a check, lot edges that run along the City's mapped curbs are compared with the width; curbs are not yet mapped on many new streets. These figures come from mapping outlines, not legal survey plans, and only neighbourhood totals are published.` : null,
+    FRN ? `<b>Lots &amp; frontage</b>: lot outlines from the City of Edmonton's public map server ("Title Lots" layer, downloaded ${FR.lots_downloaded}), each placed in a neighbourhood by its centre point. Width is the short side of the smallest rectangle that fits around the lot and depth the long side; on a regular lot the width is the street frontage. Lots that fill less than ${d3.format(".0%")(FR.irregular_below)} of that rectangle (pie, flag and curved lots) are counted as irregular and left out of the widths. Housing type comes from, in order: the row-housing zones (${FR.row_zones.join(", ")}); a new single, semi or row permit at the lot's address (<a href="${S.building_permits}" target="_blank" rel="noopener">building permits</a>, 2009 onward); or a neighbouring lot's semi or row permit, for buildings split across several titles. A semi or row building that sits whole on one lot ${FR.whole_building_min_m} m or wider is left out of the per-lot figures. Lots with no type count only under "All residential lots", so neighbourhoods built before 2009 are mostly unlabelled. Value and tax are for finished homes on the ${FR.roll_year} assessment roll, matched to the lot by plan, block and lot: assessed value times the residential municipal rate (education tax excluded). Tax per foot of frontage and per acre are total tax divided by total width or total lot area. Statistics need at least ${FR.min_n} lots. For the changes over time, each lot is dated by the year its subdivision plan was registered (plan numbers carry the year from about ${FR.over_time ? FR.over_time.plan_year_from : 1975}), or on older plans by the year its house was built; houses rebuilt on lots from older plans are left out because the lot's own date is unknown, and infill means a lot created at least ${FR.over_time ? FR.over_time.infill_gap : 15} years after most of its neighbourhood. As a check, lot edges that run along the City's mapped curbs are compared with the width; curbs are not yet mapped on many new streets. These figures come from mapping outlines, not legal survey plans, and only neighbourhood totals are published.` : null,
   ].map((t, i) => t ? `<details><summary>${FAQ_Q[i]}</summary><p>${t}</p></details>` : "").join("");
   document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setTab(a.dataset.goto); history.replaceState(null, "", "#" + a.dataset.goto); document.querySelector(".tabs").scrollIntoView(); }));
 

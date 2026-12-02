@@ -61,6 +61,10 @@ MAX_LOT_M2 = 10000                   # larger than 1 ha: not a house lot
 LEGACY_M2 = 20000                    # no registered plan and larger than 2 ha (as build_parcels.py)
 WHOLE_MIN_M = 10.5                  # a row or semi lot this wide with no matching neighbours holds the whole building
 PERMITS_FROM = 2009                  # first year of building permit data
+PLAN_YEAR_FROM = 1975                # plan numbers start with the registration year (YYNNNNN) from about then
+INFILL_GAP = 15                      # years after the neighbourhood's median lot year that make a lot "infill"
+TIME_FROM = 1950                     # first year shown in the over-time series
+MIN_N_TIME = 30                      # lots needed for a year (or period) in the over-time series
 MIN_N = 20                           # fewer lots of a type than this: no statistic
 CAMPUS = {"UNIVERSITY OF ALBERTA"}
 CURB_D, CURB_END, CURB_ANG = 12, 15, math.radians(20)
@@ -367,6 +371,30 @@ def main():
         if ctree is not None and d["type"] and d["rect"] >= 0.95:
             d["curb"] = sum(math.dist(p, q) for p, q in zip(d["ring"], d["ring"][1:]) if street_edge(p, q)) or None
 
+    # ---- when each lot was created: subdivision plan year where the plan number carries it, else year built
+    this_year = int(roll_year)
+    for d in L:
+        d["year"] = d["ysrc"] = None
+        pl = d["plan"] or ""
+        if re.fullmatch(r"\d{7}", pl):
+            yy = int(pl[:2])
+            y = 2000 + yy if yy <= this_year % 100 else 1900 + yy
+            if y >= PLAN_YEAR_FROM:
+                d["year"], d["ysrc"] = y, "plan"
+        if d["year"] is None:
+            yb = num((d["prop"] or {}).get("year_built"))
+            if yb and 1880 <= yb < PLAN_YEAR_FROM:
+                d["year"], d["ysrc"] = int(yb), "built"
+            elif yb and pl and not re.fullmatch(r"\d{7}", pl):
+                d["ysrc"] = "rebuilt"    # a newer house on a lot from an older plan: the lot's own date is unknown
+    gaps = collections.defaultdict(list)
+    for d in L:
+        yb = num((d["prop"] or {}).get("year_built"))
+        if d["ysrc"] == "plan" and yb:
+            gaps[d["year"] // 10 * 10].append(yb - d["year"])
+    print("  years from plan registration to house built, median by plan decade:",
+          {k: statistics.median(v) for k, v in sorted(gaps.items())})
+
     # ---- aggregate
     def res_lot(d):
         p = d["prop"]
@@ -390,6 +418,8 @@ def main():
              "depth_med": r1(pct(D, .5)), "depth_p10": r1(pct(D, .1)), "depth_p90": r1(pct(D, .9)),
              "area_med": round(pct(A, .5)), "area_p10": round(pct(A, .1)), "area_p90": round(pct(A, .9)),
              "lots_per_ha": round(len(reg) / sum(A) * 1e4, 1), "width_bands": bands}
+        Y = [d["year"] for d in reg if d["year"]]
+        s["year_med"] = round(pct(Y, .5)) if len(Y) >= MIN_N else None
         fin = []
         for d in reg:
             p = d["prop"]
@@ -421,6 +451,12 @@ def main():
                 st_["narrowest_m"] = r1(min(W))
                 st_["under_7_2m"] = sum(1 for w in W if w < NARROW_SINGLE_M)
             rec[t] = st_
+        per = collections.defaultdict(list)
+        for d in res:
+            if d["year"] and d["rect"] >= IRREGULAR:
+                per[d["year"] // 5 * 5].append(d)
+        rec["by_period"] = {str(k): [len(v), r1(pct([d["width"] for d in v], .5)), round(pct([d["area"] for d in v], .5))]
+                            for k, v in sorted(per.items()) if len(v) >= 10}
         chk = [d for d in group if d["curb"]]
         rec["curb_check"] = {"found": len(chk), "within_0_5m": sum(1 for d in chk if abs(d["curb"] - d["width"]) <= 0.5)}
         return rec
@@ -434,6 +470,49 @@ def main():
             continue
         out_n[nid] = summarise(group)
 
+    # ---- over time, citywide
+    city_res = [d for d in L if nbs.get(d["nid"], {}).get("key") not in CAMPUS and res_lot(d) and d["rect"] >= IRREGULAR and d["year"]]
+    # infill: a lot created at least INFILL_GAP years after most of its neighbourhood's lots
+    nb_med = {nid: (r["all_res"] or {}).get("year_med") for nid, r in out_n.items()}
+    for d in city_res:
+        m = nb_med.get(d["nid"])
+        d["infill"] = bool(m and d["year"] - m >= INFILL_GAP)
+    grp = {"all": city_res, "new": [d for d in city_res if not d["infill"]], "infill": [d for d in city_res if d["infill"]]}
+
+    def band_counts(v):
+        b = [0] * (len(BANDS_M) + 1)
+        for d in v:
+            b[sum(1 for x in BANDS_M if d["width"] >= x)] += 1
+        return b
+
+    def by_year(v, y0):
+        yrs = collections.defaultdict(list)
+        for d in v:
+            if d["year"] >= y0:
+                yrs[d["year"]].append(d)
+        return {str(y): ds for y, ds in sorted(yrs.items()) if len(ds) >= MIN_N_TIME}
+
+    over = {"year_source": dict(collections.Counter(d["ysrc"] for d in L if res_lot(d) and d["rect"] >= IRREGULAR)), "plan_year_from": PLAN_YEAR_FROM,
+            "infill_gap": INFILL_GAP,
+            "min_n": MIN_N_TIME, "by_year": {}, "by_type": {}, "bands": {}, "by_decade": {}}
+    for g, v in grp.items():
+        over["by_year"][g] = {y: [len(ds), r1(pct([d["width"] for d in ds], .1)), r1(pct([d["width"] for d in ds], .5)),
+                                  r1(pct([d["width"] for d in ds], .9)), r1(pct([d["depth"] for d in ds], .5)),
+                                  round(pct([d["area"] for d in ds], .5))] for y, ds in by_year(v, TIME_FROM).items()}
+    for t in TYPES:
+        v = [d for d in city_res if d["type"] == t and not d.get("whole")]
+        yrs = by_year(v, PERMITS_FROM)
+        over["by_type"][t] = {y: [len(ds), r1(pct([d["width"] for d in ds], .5)), round(pct([d["area"] for d in ds], .5))] for y, ds in yrs.items()}
+        over["bands"][t] = {y: band_counts(ds) for y, ds in yrs.items()}
+    over["bands"]["all_res"] = {y: band_counts(ds) for y, ds in by_year(city_res, PLAN_YEAR_FROM).items()}
+    decs = collections.defaultdict(list)
+    for d in city_res:
+        decs[d["year"] // 10 * 10].append(d)
+    for k, v in sorted(decs.items()):
+        st_ = stats(v)
+        if st_ and k >= 1900:
+            over["by_decade"][str(k)] = {x: st_[x] for x in ("n", "width_med", "depth_med", "area_med", "lots_per_ha", "fiscal")}
+
     result = {
         "generated": dt.datetime.now().isoformat(timespec="minutes"),
         "enabled": ENABLED,
@@ -443,6 +522,7 @@ def main():
         "bands_m": BANDS_M, "whole_building_min_m": WHOLE_MIN_M, "narrow_single_m": NARROW_SINGLE_M, "irregular_below": IRREGULAR, "min_n": MIN_N,
         "row_zones": sorted(ROW_ZONES),
         "city": summarise([d for d in L if nbs.get(d["nid"], {}).get("key") not in CAMPUS]),
+        "over_time": over,
         "neighbourhoods": out_n,
     }
     # internal per-lot table (cache/ is not published)
