@@ -236,6 +236,14 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 #tip b { font-family: var(--f-display); font-size: 15px; font-weight: 600; }
 #tip .r { display: flex; justify-content: space-between; gap: 14px; font-family: var(--f-data); font-size: 12px; }
 .loading { padding: 40px; color: var(--ink-3); }
+.term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
+.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+#gloss { position: fixed; z-index: 11; background: var(--panel-2); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 4px 16px rgb(0 0 0 / 0.14); padding: 8px 10px; font-size: 12.5px; border-radius: 4px; max-width: 300px; text-transform: none; letter-spacing: 0; font-weight: 400; font-family: var(--f-body, inherit); line-height: 1.4; }
+#gloss b { font-family: var(--f-display); font-size: 15px; font-weight: 600; }
+#gloss p { margin: 4px 0 6px; }
+#gloss a { font-size: 12px; }
+.tabasof { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.tabasof .linkbtn { font-size: 12px; }
 
 /* ---- synthwave components (dark theme only; light mode keeps the earlier look) ---- */
 :root:not([data-theme="light"]) .kpis { gap: 12px; background: none; border: 0; }
@@ -363,6 +371,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       </label>
       <label class="chk" for="plansactive"><input type="checkbox" id="plansactive"> Only plans still building out (under 90%)</label>
     </div>
+    <div class="tablehead" style="margin-top:4px"><div><h2>Neighbourhood plans (NSPs and NASPs)</h2><div class="note">Plans with a buildout target. Click a row to see its neighbourhood on the map.</div></div><button class="btn" id="plcsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="plantable"></table></div>
     <div class="tablehead"><div><h2>Redevelopment plans (ARPs)</h2><div class="note">ARPs have no standard statistics table, so each is measured against the target it states: total units, new units since adoption, or residents at buildout.</div></div></div>
     <div class="tablewrap"><table id="arptable"></table></div>
@@ -399,7 +408,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="card" id="catchup"></div>
     </div>
 
-    <div class="tablehead"><div><h2>Pace by plan</h2><div class="note">Click a row to chart that plan. Units are gross units permitted (demolitions not subtracted). The current year is year to date.</div></div></div>
+    <div class="tablehead"><div><h2>Pace by plan</h2><div class="note">Click a row to chart that plan. Units are gross units permitted (demolitions not subtracted). The current year is year to date.</div></div><button class="btn" id="pacsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="pacetable"></table></div>
     <div class="note" id="paceexcluded" style="margin-top:10px;max-width:100ch"></div>
   </section>
@@ -524,6 +533,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <input type="search" id="lfnb" list="nblist" placeholder="Type a name">
       </label>
     </div>
+    <div class="note" id="lfautonote" hidden></div>
     <div class="kpis" id="lfkpis"></div>
     <div class="mapgrid">
       <div class="mapbox">
@@ -545,6 +555,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="tablewrap"><table id="lfbands"></table></div>
     </div>
 
+    <div id="lftimeblock">
     <div class="tablehead"><div><h2>How lots have changed over time</h2><div class="note" id="lftimenote"></div></div></div>
     <div class="cmpgrid">
       <div class="card chart">
@@ -578,6 +589,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <div class="note" id="lfdecnote"></div>
         <div class="tablewrap" style="margin-top:8px"><table id="lfdecades"></table></div>
       </div>
+    </div>
     </div>
 
     <div class="tablehead"><div><h2 id="lfranktitle">Ranking</h2><div class="note">Neighbourhoods with at least 20 lots of the selected type. Click a row to highlight it.</div></div><button class="btn" id="lfcsv" type="button">Download CSV</button></div>
@@ -723,7 +735,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="picks" id="picks"></div>
     </div>
     <div class="cmpgrid">
-      <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Key figures</h3><div style="overflow-x:auto"><table id="cmptable"></table></div></div>
+      <div class="card"><div class="tablehead" style="margin:0 0 8px"><h3 style="font-size:18px">Key figures</h3><button class="btn" id="cmcsv2" type="button">Download CSV</button></div><div style="overflow-x:auto"><table id="cmptable"></table></div></div>
       <div class="card chart">
         <h3 style="font-size:18px">Units permitted per year</h3>
         <div class="serieskey" id="cmpkey"></div>
@@ -750,6 +762,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
           <option value="Industrial">Industrial</option>
         </select>
       </label>
+      <button class="btn" id="tbcsv" type="button">Download CSV</button>
     </div>
     <div class="tablewrap" style="max-height:70vh"><table id="nbtable"></table></div>
   </section>
@@ -785,7 +798,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     </details>
 
     <h3>Density and tax base</h3>
-    <details>
+    <details id="faq-density">
       <summary>What is the difference between built density and gross density?</summary>
       <p>Gross density is homes divided by the whole area of a neighbourhood, including roads, parks, schools and land not yet built on. Built density is homes divided by only the residential land that has finished buildings on it. A new neighbourhood that is half built looks sparse on gross density even if its buildings are dense; built density lets it be compared with a mature neighbourhood.</p>
     </details>
@@ -835,11 +848,11 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 
   let D, NB, PL, CM, PA, RG, FR;
   try {
-    [D, NB, PL] = await Promise.all(["data/growth.json", "data/neighbourhoods.geojson", "data/plans.geojson"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
-    CM = await fetch("data/cmhc.json").then(r => r.ok ? r.json() : null).catch(() => null);
-    RG = await fetch("data/region.geojson").then(r => r.ok ? r.json() : null).catch(() => null);
-    PA = await fetch("data/parcels.json").then(r => r.ok ? r.json() : null).catch(() => null);
-    FR = await fetch("data/frontage.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    [D, NB, PL] = await Promise.all(["data/growth.json", "data/neighbourhoods.geojson", "data/plans.geojson"].map(u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+    CM = await fetch("data/cmhc.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    RG = await fetch("data/region.geojson", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    PA = await fetch("data/parcels.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    FR = await fetch("data/frontage.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   } catch (err) {
     document.getElementById("asof").textContent = "Could not load the data files. If you opened this file directly, start a local server in the edmonton-growth folder (python3 -m http.server) and open http://localhost:8000.";
     return;
@@ -895,6 +908,79 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     [fmt(remaining), `Units left to build in ${tracked.length} approved neighbourhood plans`],
   ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
 
+  // ---------- hover definitions (DRAFT wording; the same text is in design/GLOSSARY-DRAFT.md)
+  const INFILL_GAP = FR && FR.over_time ? FR.over_time.infill_gap : 15;
+  const GLOSSARY = {
+    nsp: { term: "NSP (Neighbourhood Structure Plan)", def: "The City's approved plan for a new neighbourhood. It sets the land uses, the planned number of homes and the target density, which this site tracks as the buildout target.", faq: "faq-m4", re: /\bNSPs?\b/ },
+    nasp: { term: "NASP (Neighbourhood Area Structure Plan)", def: "An approved plan that covers a single new neighbourhood and does the work of both an area structure plan and a neighbourhood structure plan. It has its own planned units and density.", faq: "faq-m4", re: /\bNASPs?\b/ },
+    asp: { term: "ASP (Area Structure Plan)", def: "The City's approved plan for a larger area that is still to be built, setting the broad pattern of land use, roads and services. Neighbourhood structure plans sit under it.", faq: "faq-m4", re: /\bASPs?\b/ },
+    arp: { term: "ARP (Area Redevelopment Plan)", def: "The City's approved plan for an older area expected to change over time. ARPs have no standard statistics table, so each is measured against the target it states.", faq: "faq-m5", re: /\bARPs?\b/ },
+    gross: { term: "Gross density", def: "Homes divided by the whole area of a neighbourhood, including roads, parks, schools and land not yet built on. A neighbourhood that has just started building looks sparse on this measure.", faq: "faq-density", re: /gross density/i },
+    built: { term: "Built density", def: "Homes divided by only the residential land that has finished buildings on it. This lets a half-built neighbourhood be compared fairly with a mature one.", faq: "faq-density", re: /built density/i },
+    far: { term: "Floor area ratio", def: "The total floor area of the finished homes divided by the area of the residential land they sit on. A higher number means more building on each hectare.", faq: "faq-m11", re: /floor area ratio/i },
+    refset: { term: "Reference set", def: "The five neighbourhoods used as the default comparison: Wîhkwêntôwin (downtown-edge high-rise), Westmount (mature), Griesbach (large redevelopment), Summerside (finished suburb) and Keswick (recent suburb).", faq: "faq-m11", re: /reference set/i },
+    devredev: { term: "Developing and Redeveloping", def: "The City's neighbourhood classification. Developing neighbourhoods are new and still being built. Redeveloping neighbourhoods are mature and established.", faq: "faq-m10", re: /\b(?:Developing|Redeveloping)\b/ },
+    roll: { term: "Roll year (assessment roll)", def: "The year of the City's property assessment roll, the list of assessed values for every property. Values and lot details on this site are for the roll year shown.", faq: "faq-m3", re: /roll year|assessment roll/i },
+    infill: { term: "Infill", def: `A lot created at least ${INFILL_GAP} years after most of its neighbourhood was built, such as a house lot split from an older one.`, faq: "faq-m12", re: /\binfill\b/i },
+    frontage: { term: "Frontage", def: "The width of a lot along the street. On a regular lot it is the short side of the lot, measured from the City's mapped lot outlines.", faq: "faq-m12", re: /\bfrontage\b/i },
+  };
+  const TERM_SKIP = new Set(["A", "SELECT", "OPTION", "BUTTON", "TBODY", "SCRIPT", "STYLE", "TEXTAREA", "SVG", "SUMMARY"]);
+  // wrap the first plain-text occurrence of each term in a panel (headings, intro text, table headers, labels)
+  function termify(root) {
+    if (!root) return;
+    for (const [key, g] of Object.entries(GLOSSARY)) {
+      if (root.querySelector(`.term[data-term="${key}"]`)) continue;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => { for (let e = t.parentElement; e && e !== root; e = e.parentElement) if (TERM_SKIP.has(e.tagName.toUpperCase()) || e.classList.contains("term") || e.classList.contains("kpi") || e.classList.contains("tabasof") || e.id === "tip") return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; } });
+      for (let t; (t = w.nextNode());) {
+        const m = g.re.exec(t.nodeValue); if (!m) continue;
+        const sp = document.createElement("span"); sp.className = "term"; sp.tabIndex = 0; sp.dataset.term = key; sp.textContent = m[0];
+        const after = t.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[0].length);
+        t.parentNode.insertBefore(sp, after); break;
+      }
+    }
+  }
+  const gloss = document.createElement("div"); gloss.id = "gloss"; gloss.setAttribute("role", "tooltip"); gloss.hidden = true; document.body.appendChild(gloss);
+  let glossFor = null, glossTimer = null;
+  function glossHide() { clearTimeout(glossTimer); gloss.hidden = true; if (glossFor) glossFor.removeAttribute("aria-describedby"); glossFor = null; }
+  function glossShow(el) {
+    clearTimeout(glossTimer); const g = GLOSSARY[el.dataset.term]; if (!g) return;
+    if (glossFor && glossFor !== el) glossFor.removeAttribute("aria-describedby");
+    glossFor = el; el.setAttribute("aria-describedby", "gloss");
+    gloss.innerHTML = `<b>${g.term}</b><p>${g.def}</p><a href="#faq" data-faq="${g.faq}">More in the FAQ</a>`; gloss.hidden = false;
+    const r = el.getBoundingClientRect(), w = gloss.offsetWidth, h = gloss.offsetHeight;
+    let y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    gloss.style.left = Math.min(Math.max(8, r.left), Math.max(8, innerWidth - w - 8)) + "px"; gloss.style.top = y + "px";
+  }
+  const glossSoon = () => { clearTimeout(glossTimer); glossTimer = setTimeout(glossHide, 200); };
+  document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest(".term"); if (t) glossShow(t); else if (e.target.closest && e.target.closest("#gloss")) clearTimeout(glossTimer); });
+  document.addEventListener("mouseout", e => { if (e.target.closest && e.target.closest(".term, #gloss")) glossSoon(); });
+  document.addEventListener("focusin", e => { const t = e.target.closest && e.target.closest(".term"); if (t) glossShow(t); });
+  document.addEventListener("focusout", e => { if (e.target.closest && e.target.closest(".term")) glossSoon(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") glossHide(); else if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("term")) { e.preventDefault(); glossShow(e.target); } });
+  window.addEventListener("scroll", () => { if (!gloss.hidden) glossHide(); }, { passive: true });
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("#gloss a[data-faq]");
+    if (a) { e.preventDefault(); const id = a.dataset.faq; glossHide(); setTab("faq"); const el = document.getElementById(id); if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "start" }); } else document.querySelector(".tabs").scrollIntoView(); return; }
+    const t = e.target.closest && e.target.closest(".term"); if (t) glossShow(t); else if (!(e.target.closest && e.target.closest("#gloss"))) glossHide();
+  });
+
+  // ---------- "data as of" line at the top of each tab
+  const ASOF_SRC = {
+    permits: () => `Permits to ${fmtDate(D.generated.slice(0, 10))}`,
+    assess: () => PA ? `Assessment roll ${PA.roll_year}` : null,
+    census: () => "Census 2021",
+    taxrate: () => PA && PA.tax_rate_year ? `Tax rates ${PA.tax_rate_year}` : null,
+    cmhc: () => CM && CM.last_month ? `CMHC housing starts to ${fmtDate(CM.last_month)}` : null,
+    lots: () => FR ? `Lot outlines downloaded ${fmtDate(FR.lots_downloaded)}` : null,
+    lotroll: () => FR ? `Assessment roll ${FR.roll_year}` : null,
+  };
+  const ASOF = { map: ["permits", "assess", "census"], plans: ["permits"], pace: ["permits"], rankings: ["permits"], density: ["permits", "assess", "census"], lots: ["lots", "lotroll", "permits"], taxbase: ["assess", "taxrate"], cmhc: ["cmhc"], compare: ["permits", "assess", "census"], table: ["permits", "assess", "census"] };
+  Object.entries(ASOF).forEach(([k, srcs]) => {
+    const panel = document.getElementById("panel-" + k), txt = srcs.map(x => ASOF_SRC[x]()).filter(Boolean).join(" · ");
+    if (!panel || !txt) return;
+    const d = document.createElement("div"); d.className = "note tabasof"; d.innerHTML = `<span>Data: ${txt}</span><button type="button" class="linkbtn copylink">Copy link to this view</button>`; panel.insertBefore(d, panel.firstChild);
+  });
+
   // ---------- tabs (deep link with #map / #plans / #compare / #table / #faq)
   const tabs = [...document.querySelectorAll(".tab")];
   function setTab(t) {
@@ -908,6 +994,8 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     if (t === "density") renderDensity();
     if (t === "taxbase") renderTax();
     if (t === "lots") renderLots();
+    if (t !== "faq") termify(document.getElementById("panel-" + t));
+    syncUrl();
   }
   tabs.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
 
@@ -936,7 +1024,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     .on("mousemove", (e, f) => { const n = byId.get(f.properties.id); const m = METRICS[+msel.value]; const v = n[m.k];
       showTip(e, `<b>${n.name}</b><div class="note">${n.class}</div><div class="r"><span>${m.label}</span><span>${v == null ? "no data" : m.f(v)}</span></div>`); })
     .on("mouseleave", hideTip)
-    .on("click", (e, f) => select(f.properties.id));
+    .on("click", (e, f) => setNb(f.properties.id));
   gP.selectAll("path").data(PL.features).join("path").attr("class", "plan").attr("d", path);
   document.getElementById("showplans").addEventListener("change", e => gP.attr("display", e.target.checked ? null : "none"));
 
@@ -1101,7 +1189,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 
   // find box
   const nameToId = new Map(nbs.map(n => [n.name.toLowerCase(), n.id]));
-  document.getElementById("find").addEventListener("change", e => { const id = nameToId.get(e.target.value.toLowerCase()); if (id) select(id); });
+  document.getElementById("find").addEventListener("change", e => { const id = nameToId.get(e.target.value.trim().toLowerCase()); if (id) setNb(id); });
 
   // ---------- plans ledger
   const planSort = document.getElementById("plansort"), planActive = document.getElementById("plansactive");
@@ -1111,17 +1199,23 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     if (p.mixgap < -10) return `<span class="flag down">▼ less dense than plan</span>`;
     return `<span class="flag even">≈ on plan</span>`;
   }
+  let planRows = [];
   function renderPlans() {
     const key = planSort.value;
     const val = p => key === "units" ? p.target.units : key === "upnrha" ? p.target.upnrha : key === "mixgap" ? (p.mixgap ?? -999) : key === "recent" ? p.recent : p[key];
-    const rows = tracked.filter(p => !planActive.checked || p.buildout_pct < 90).sort((a, b) => key === "buildout_pct" ? d3.ascending(val(a), val(b)) : d3.descending(val(a), val(b)));
+    const rows = planRows = tracked.filter(p => !planActive.checked || p.buildout_pct < 90).sort((a, b) => key === "buildout_pct" ? d3.ascending(val(a), val(b)) : d3.descending(val(a), val(b)));
     const nbNames = p => p.nbhds.filter(x => x.share > 0.1).map(x => byId.get(x.id)?.name).filter(Boolean).slice(0, 3).join(", ");
     document.getElementById("plantable").innerHTML = `<thead><tr><th>Plan</th><th>Type</th><th class="n">Stats bylaw</th><th class="n">Planned units</th><th class="n">Est. today</th><th>Buildout</th><th class="n">To build</th><th class="n">Units ${W0}–${LY}</th><th class="n">Planned du/nrha</th><th class="n">Plan low-density %</th><th class="n">Permitted single/semi % since 2015</th><th>Mix vs plan</th><th></th></tr></thead><tbody>` +
       rows.map(p => `<tr data-nb="${p.nbhds.slice().sort((a, b) => b.share - a.share)[0]?.id || ""}"><td><b>${p.name}</b><div class="note">${nbNames(p)}</div></td><td>${p.type}</td><td class="n" ${p.target.note ? `title="${p.target.note}"` : ""}>${p.target.note ? "derived*" : (p.target.stats_bylaw || "–") + (p.target.stats_year ? " (" + p.target.stats_year + ")" : "")}</td><td class="n">${fmt(p.target.units)}</td><td class="n">${fmt(p.dwell_est_now)}</td>
         <td class="n">${d3.format(".0f")(Math.max(0, p.buildout_pct))}%<span class="mini"><i style="width:${Math.max(0, Math.min(100, p.buildout_pct))}%"></i></span></td><td class="n">${fmt(p.remaining_units)}</td><td class="n">${fmt(p.recent)}</td><td class="n">${p.target.upnrha}</td><td class="n">${dash(p.target.ldr_pct)}</td><td class="n">${p.recent_ldr_pct != null ? d3.format(".0f")(p.recent_ldr_pct) : "–"}</td><td>${mixFlag(p)}</td>
         <td><a href="${encodeURI(p.pdf)}" target="_blank" rel="noopener">PDF</a></td></tr>`).join("") + "</tbody>";
-    document.querySelectorAll("#plantable tbody tr").forEach(tr => tr.addEventListener("click", e => { if (e.target.tagName === "A") return; if (tr.dataset.nb) { setTab("map"); select(tr.dataset.nb); } }));
+    document.querySelectorAll("#plantable tbody tr").forEach(tr => tr.addEventListener("click", e => { if (e.target.tagName === "A") return; if (tr.dataset.nb) { setNb(tr.dataset.nb, false); setTab("map"); } }));
   }
+  document.getElementById("plcsv").addEventListener("click", () => {
+    const r1 = v => v == null || !isFinite(v) ? null : +v.toFixed(1);
+    csvDown("edmonton-plan-buildout.csv", ["Plan", "Type", "Main neighbourhoods", "Statistics bylaw", "Statistics year", "Planned units", "Estimated dwellings today", "Buildout (%)", "Units left to build", `Units permitted ${W0}-${LY}`, "Planned units per net residential ha", "Plan low-density share (%)", "Permitted single and semi share since 2015 (%)", "Plan low-density share minus permitted (points)"],
+      planRows.map(p => [p.name, p.type, p.nbhds.filter(x => x.share > 0.1).map(x => byId.get(x.id)?.name).filter(Boolean).slice(0, 3).join("; "), p.target.stats_bylaw || null, p.target.stats_year || null, p.target.units, Math.round(p.dwell_est_now), r1(p.buildout_pct), Math.round(p.remaining_units), p.recent, p.target.upnrha, p.target.ldr_pct, r1(p.recent_ldr_pct), r1(p.mixgap)]));
+  });
   planSort.addEventListener("change", renderPlans); planActive.addEventListener("change", renderPlans);
   renderPlans();
   document.getElementById("arptable").innerHTML = `<thead><tr><th>Plan</th><th class="n">Adopted</th><th>Target as stated</th><th>Where it stands</th><th>Progress</th><th class="n">Units ${W0}–${LY}</th><th></th></tr></thead><tbody>` +
@@ -1131,7 +1225,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       return `<tr data-nb="${p.nbhds.slice().sort((x, y) => y.share - x.share)[0]?.id || ""}"><td><b>${p.name}</b><div class="note" style="white-space:normal;max-width:38ch">${a.stated}</div></td><td class="n">${a.adopted || "–"}</td><td style="white-space:normal;max-width:30ch">${arpTarget(a)}</td><td style="white-space:normal;max-width:30ch">${arpCurrent(p)}${yrs}</td>
         <td class="n">${pc != null ? d3.format(".0f")(pc) + "%" : "–"}<span class="mini"><i style="width:${Math.max(0, Math.min(100, pc || 0))}%"></i></span></td><td class="n">${fmt(p.recent)}</td><td>${p.pdf ? `<a href="${encodeURI(p.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}</td></tr>`;
     }).join("") + "</tbody>";
-  document.querySelectorAll("#arptable tbody tr").forEach(tr => tr.addEventListener("click", e => { if (e.target.tagName === "A") return; if (tr.dataset.nb) { setTab("map"); select(tr.dataset.nb); } }));
+  document.querySelectorAll("#arptable tbody tr").forEach(tr => tr.addEventListener("click", e => { if (e.target.tagName === "A") return; if (tr.dataset.nb) { setNb(tr.dataset.nb, false); setTab("map"); } }));
   const others = plans.filter(p => !(p.target && p.target.units) && !p.arp).sort((a, b) => d3.ascending(a.type + a.name, b.type + b.name));
   document.getElementById("otherplans").innerHTML = `<thead><tr><th>Plan</th><th>Type</th><th class="n">Area (ha)</th><th class="n">Est. dwellings today</th><th class="n">Units ${W0}–${LY}</th><th></th></tr></thead><tbody>` +
     others.map(p => `<tr><td><b>${p.name}</b></td><td>${p.type_descr}</td><td class="n">${fmt(p.area_ha)}</td><td class="n">${fmt(p.dwell_est_now)}</td><td class="n">${fmt(p.recent)}</td><td>${p.pdf ? `<a href="${encodeURI(p.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}</td></tr>`).join("") + "</tbody>";
@@ -1275,6 +1369,13 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   }
 
   let paceSortK = "lag", paceDir = -1;
+  let paceShown = null;
+  document.getElementById("pacsv").addEventListener("click", () => {
+    if (!paceShown) return;
+    const H = { name: "Plan", type: "Type", adopted: "Approved", first: "First home permit", lag: "Years to first permit", units: "Planned units", todate: "Units permitted to date", first5: "Units permitted in first 5 years", pct: "Share of planned units permitted (%)", r25: "Years since first permit to reach 25%", r50: "Years since first permit to reach 50%", multi: "Row house and apartment share (%)", suite: "Suite share (%)" };
+    const pc = new Set(["pct", "multi", "suite"]);
+    csvDown("edmonton-buildout-pace.csv", paceShown.cols.map(c => H[c[0]] || c[1]), paceShown.rows.map(p => paceShown.cols.map(c => { const v = c[2](p); return v != null && pc.has(c[0]) ? +(100 * v).toFixed(1) : typeof v === "number" ? +v.toFixed(2) : v; })));
+  });
   function renderPaceTable() {
     const cols = [
       ["name", "Plan", p => label(p), false], ["type", "Type", p => p.type, false], ["adopted", "Approved", p => p.adopted, false, fmtDate],
@@ -1285,6 +1386,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     ];
     const col = cols.find(c => c[0] === paceSortK);
     const rows = paceable.slice().sort((a, b) => { const va = col[2](a), vb = col[2](b); if (va == null) return 1; if (vb == null) return -1; return paceDir * (col[3] ? va - vb : String(va).localeCompare(String(vb))); });
+    paceShown = { cols, rows };
     const el = document.getElementById("pacetable");
     el.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c[3] ? "n" : ""}" data-k="${c[0]}" ${c[0] === paceSortK ? `aria-sort="${paceDir > 0 ? "ascending" : "descending"}"` : ""}>${c[1]}</th>`).join("")}</tr></thead><tbody>` +
       rows.map(p => `<tr data-id="${p.id}">${cols.map(c => { const v = c[2](p); return `<td class="${c[3] ? "n" : ""}">${v == null ? "–" : c[4] ? c[4](v) : c[3] ? fmt(v) : (c[0] === "name" ? `<b>${v}</b>${CURATED.includes(p.name) ? ' <span class="chip">workbook peer</span>' : ""}${p.repealed ? ' <span class="chip">repealed</span>' : ""}` : v)}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
@@ -1666,7 +1768,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       top.map(r => `<tr data-id="${r.n.id}"><td class="rk n">${r.rank}</td><td><b>${r.n.name}</b>${r.n.class !== "Developing" ? ` <span class="chip">${r.n.class}</span>` : ""}</td><td>${r.n.district || ""}</td><td class="n">${fmt(r.v)}</td>
         <td class="n">${d3.format(".1%")(r.share)}<span class="mini"><i style="width:${100 * r.share / maxShare}%"></i></span></td>${k === "units" ? "" : `<td class="n">${cityAll ? d3.format(".1%")(r.v / cityAll) : "–"}</td>`}<td class="n">${d3.format(".0%")(r.cum)}</td><td class="n">${ownVal(r) != null ? d3.format(".0%")(ownVal(r)) : "–"}</td></tr>`).join("") +
       (top.length ? "" : `<tr><td colspan="8" class="note">No neighbourhoods with units in this period.</td></tr>`) + "</tbody>";
-    document.querySelectorAll("#ranktable tbody tr[data-id]").forEach(tr => tr.addEventListener("click", () => { contribId = tr.dataset.id; renderContrib(); document.getElementById("contribtitle").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    document.querySelectorAll("#ranktable tbody tr[data-id]").forEach(tr => tr.addEventListener("click", () => { setNb(tr.dataset.id); document.getElementById("contribtitle").scrollIntoView({ behavior: "smooth", block: "start" }); }));
     renderContrib();
 
     // leaders by year
@@ -1723,7 +1825,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       rows.map(r => `<tr class="${ys.includes(r.y) ? "sel" : ""}"><td class="mono">${r.y}${r.y === String(CY) ? "*" : ""}</td>${r.cells.map(c => cell(c, c.k === hk)).join("")}</tr>`).join("") +
       `<tr><td><b>2009–${CY}</b></td>${sumRow.map(c => cell(c, c.k === hk)).join("")}</tr></tbody>`;
   }
-  document.getElementById("contribnb").addEventListener("change", e => { const id = nameToId.get(e.target.value.toLowerCase()); if (id) { contribId = id; renderContrib(); } });
+  document.getElementById("contribnb").addEventListener("change", e => { const id = nameToId.get(e.target.value.toLowerCase()); if (id) setNb(id); });
   document.getElementById("contribcsv").addEventListener("click", () => {
     const n = byId.get(contribId), q = s => `"${String(s).replace(/"/g, '""')}"`;
     const head = ["Year"].concat(CT.flatMap(([, l]) => [`${l} units`, `${l} share of city`]));
@@ -1752,28 +1854,34 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   const SL = ["--s1", "--s2", "--s3", "--s4"];
   const cmpIn = document.getElementById("cmpadd");
   cmpIn.addEventListener("change", e => { const id = nameToId.get(e.target.value.toLowerCase()); if (id && !picks.includes(id) && picks.length < 4) { picks.push(id); e.target.value = ""; renderCompare(); } });
+  let cmpCsv = null;
+  document.getElementById("cmcsv2").addEventListener("click", () => { if (cmpCsv) csvDown("edmonton-compare-neighbourhoods.csv", cmpCsv.head, cmpCsv.lines); });
   function renderCompare() {
     try { localStorage.setItem("egm-picks", JSON.stringify(picks)); } catch (e) {}
     // colours follow the pick slot, so removing one doesn't repaint the others' meaning mid-session
     const ns = picks.map(id => byId.get(id));
     document.getElementById("picks").innerHTML = ns.map((n, i) => `<span class="pick"><i class="sw" style="background:var(${SL[i]})"></i>${n.name}<button aria-label="Remove ${n.name}" data-i="${i}">×</button></span>`).join("");
     document.querySelectorAll("#picks button").forEach(b => b.addEventListener("click", () => { picks.splice(+b.dataset.i, 1); renderCompare(); }));
+    const P = n => pr(n.id), V = (n, k) => { const p = P(n), v = p && p.values && p.values[PA.roll_year] && p.values[PA.roll_year][k]; return v && v[1] >= 10 ? v[0] : null; };
     const rowsDef = [
-      ["Type", n => n.class], ["Area (ha)", n => fmt(n.area_ha)], ["Population 2021", n => n.pop["2021"] ? fmt(n.pop["2021"]) : "–"], ["Pop. change 2016–21", n => pct(n.pop1621)],
-      ["Dwellings 2021", n => n.dwell["2021"] ? fmt(n.dwell["2021"]) : "–"], ["Dwellings est. today", n => n.dwell_est_now ? fmt(n.dwell_est_now) : "–"],
-      ["Dwellings / gross ha", n => n.density_du_ha_est ? fmt1(n.density_du_ha_est) : "–"], ["People / gross ha (2021)", n => n.density_pop_ha ? fmt1(n.density_pop_ha) : "–"],
-      [`Net units ${W0}–${LY}`, n => fmt(n.u5)], [`Growth ${W0}–${LY} (% of stock)`, n => n.growth5 != null ? d3.format(".1f")(n.growth5) + "%" : "–"],
-      [`Row/apt share ${W0}–${LY}`, n => n.multi5 != null && n.gross5 >= 10 ? d3.format(".0f")(n.multi5) + "%" : "–"],
-      ["Avg res. assessment", n => n.avg_now ? money(n.avg_now) : "–"], ["5-yr assessment change", n => pct(n.avgchg5)],
-      ["Primary plan", n => n.primary_plan != null ? plans[n.primary_plan].name : "–"], ["Plan density target", n => n.primary_plan != null ? (plans[n.primary_plan].target.upnrha ? plans[n.primary_plan].target.upnrha + " du/nrha" : "–") : "–"],
-      ["Plan buildout", n => n.buildout != null ? d3.format(".0f")(n.buildout) + "%" : "–"],
-      ["Built density (homes / ha of built residential land)", n => { const p = typeof pr === "function" && pr(n.id); return p && p.built_density != null ? fmt1(p.built_density) : "–"; }],
-      ["Floor area ratio", n => { const p = pr(n.id); return p && p.far != null ? p.far.toFixed(2) : "–"; }],
-      ["Residential tax per ha", n => { const p = pr(n.id); return p && p.res_tax_per_ha != null ? "$" + fmt(p.res_tax_per_ha) : "–"; }],
-      ["Municipal tax per home", n => { const p = pr(n.id); return p && p.tax_per_home != null ? "$" + fmt(p.tax_per_home) : "–"; }],
-      ["Typical house value", n => { const p = pr(n.id), v = p && p.values && p.values[PA.roll_year] && p.values[PA.roll_year].house; return v && v[1] >= 10 ? money(v[0]) : "–"; }],
-      ["Typical condo value", n => { const p = pr(n.id), v = p && p.values && p.values[PA.roll_year] && p.values[PA.roll_year].condo; return v && v[1] >= 10 ? money(v[0]) : "–"; }],
+      ["Type", n => n.class, n => n.class], ["Area (ha)", n => fmt(n.area_ha), n => n.area_ha], ["Population 2021", n => n.pop["2021"] ? fmt(n.pop["2021"]) : "–", n => n.pop["2021"] ?? null], ["Pop. change 2016–21", n => pct(n.pop1621), n => n.pop1621],
+      ["Dwellings 2021", n => n.dwell["2021"] ? fmt(n.dwell["2021"]) : "–", n => n.dwell["2021"] || null], ["Dwellings est. today", n => n.dwell_est_now ? fmt(n.dwell_est_now) : "–", n => n.dwell_est_now || null],
+      ["Dwellings / gross ha", n => n.density_du_ha_est ? fmt1(n.density_du_ha_est) : "–", n => n.density_du_ha_est || null], ["People / gross ha (2021)", n => n.density_pop_ha ? fmt1(n.density_pop_ha) : "–", n => n.density_pop_ha || null],
+      [`Net units ${W0}–${LY}`, n => fmt(n.u5), n => n.u5], [`Growth ${W0}–${LY} (% of stock)`, n => n.growth5 != null ? d3.format(".1f")(n.growth5) + "%" : "–", n => n.growth5],
+      [`Row/apt share ${W0}–${LY}`, n => n.multi5 != null && n.gross5 >= 10 ? d3.format(".0f")(n.multi5) + "%" : "–", n => n.multi5 != null && n.gross5 >= 10 ? n.multi5 : null],
+      ["Avg res. assessment", n => n.avg_now ? money(n.avg_now) : "–", n => n.avg_now ? Math.round(n.avg_now) : null], ["5-yr assessment change", n => pct(n.avgchg5), n => n.avgchg5],
+      ["Primary plan", n => n.primary_plan != null ? plans[n.primary_plan].name : "–", n => n.primary_plan != null ? plans[n.primary_plan].name : null], ["Plan density target", n => n.primary_plan != null ? (plans[n.primary_plan].target.upnrha ? plans[n.primary_plan].target.upnrha + " du/nrha" : "–") : "–", n => n.primary_plan != null ? plans[n.primary_plan].target.upnrha || null : null],
+      ["Plan buildout", n => n.buildout != null ? d3.format(".0f")(n.buildout) + "%" : "–", n => n.buildout],
+      ["Built density (homes / ha of built residential land)", n => { const p = typeof pr === "function" && pr(n.id); return p && p.built_density != null ? fmt1(p.built_density) : "–"; }, n => P(n) ? P(n).built_density : null],
+      ["Floor area ratio", n => { const p = pr(n.id); return p && p.far != null ? p.far.toFixed(2) : "–"; }, n => P(n) ? P(n).far : null],
+      ["Residential tax per ha", n => { const p = pr(n.id); return p && p.res_tax_per_ha != null ? "$" + fmt(p.res_tax_per_ha) : "–"; }, n => P(n) ? P(n).res_tax_per_ha : null],
+      ["Municipal tax per home", n => { const p = pr(n.id); return p && p.tax_per_home != null ? "$" + fmt(p.tax_per_home) : "–"; }, n => P(n) ? P(n).tax_per_home : null],
+      ["Typical house value", n => { const v = V(n, "house"); return v != null ? money(v) : "–"; }, n => V(n, "house")],
+      ["Typical condo value", n => { const v = V(n, "condo"); return v != null ? money(v) : "–"; }, n => V(n, "condo")],
     ];
+    const CMP_U = { "Area (ha)": "Area (ha)", "Pop. change 2016–21": "Population change 2016-2021 (%)", "Dwellings / gross ha": "Dwellings per gross hectare", "People / gross ha (2021)": "People per gross hectare, 2021", "Avg res. assessment": "Average residential assessment ($)", "5-yr assessment change": "Average assessment change over 5 years (%)", "Plan density target": "Plan density target (units per net residential ha)", "Plan buildout": "Plan buildout (%)", "Built density (homes / ha of built residential land)": "Built density (homes per ha of built residential land)", "Residential tax per ha": "Residential municipal tax per ha ($)", "Municipal tax per home": "Municipal tax per home ($)", "Typical house value": "Typical house value ($)", "Typical condo value": "Typical condo value ($)" };
+    const lbl = l => CMP_U[l] || (l.startsWith("Growth") ? `Units permitted ${W0}-${LY} as share of 2021 dwellings (%)` : l.startsWith("Row/apt") ? `Row house and apartment share of units ${W0}-${LY} (%)` : l.startsWith("Net units") ? `Net units permitted ${W0}-${LY}` : l);
+    cmpCsv = { head: ["Measure", ...ns.map(n => n.name)], lines: rowsDef.map(([l, , raw]) => [lbl(l), ...ns.map(n => { const v = raw(n); return typeof v === "number" ? +v.toFixed(2) : v; })]) };
     document.getElementById("cmptable").innerHTML = `<thead><tr><th></th>${ns.map((n, i) => `<th class="n"><i class="sw" style="background:var(${SL[i]})"></i>${n.name}</th>`).join("")}</tr></thead><tbody>` +
       rowsDef.map(([l, f]) => `<tr style="cursor:default"><td>${l}</td>${ns.map(n => `<td class="n">${f(n)}</td>`).join("")}</tr>`).join("") + "</tbody>";
     document.getElementById("cmpkey").innerHTML = ns.map((n, i) => `<span><i class="sw" style="background:var(${SL[i]})"></i>${n.name}</span>`).join("");
@@ -1799,12 +1907,17 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     ["avg", "Avg res. assessment", n => n.avg_now, true, money], ["avgchg5", "5-yr Δ", n => n.avgchg5, true, pct],
     ["bo", "Plan buildout", n => n.buildout, true, v => d3.format(".0f")(v) + "%"],
   ];
-  let sortK = "u5", sortDir = -1;
+  let sortK = "u5", sortDir = -1, tblRows = [];
+  document.getElementById("tbcsv").addEventListener("click", () => {
+    const head = ["Neighbourhood", "Neighbourhood number", "Type", "Ward", "Population 2021", "Population change 2016-2021 (%)", "Estimated dwellings today", "Dwellings per gross hectare", `Net units permitted ${W0}-${LY}`, `Net units permitted ${CY} year to date`, "Row house and apartment share of units (%)", "Average residential assessment ($)", "Average assessment change over 5 years (%)", "Plan buildout (%)"];
+    csvDown("edmonton-all-neighbourhoods.csv", head, tblRows.map(n => [n.name, n.id, ...COLS.slice(1).map(c => { const v = c[2](n); return typeof v === "number" ? (isFinite(v) ? +v.toFixed(2) : null) : v; })]));
+  });
   function renderTable() {
     const q = document.getElementById("tfind").value.toLowerCase(), c = document.getElementById("tcls").value;
     const col = COLS.find(x => x[0] === sortK);
     const rows = nbs.filter(n => (c === "all" || n.cls === c) && (!q || (n.name + " " + n.ward + " " + n.district).toLowerCase().includes(q)))
       .sort((a, b) => { const va = col[2](a), vb = col[2](b); if (va == null) return 1; if (vb == null) return -1; return sortDir * (col[3] ? va - vb : String(va).localeCompare(String(vb))); });
+    tblRows = rows;
     document.getElementById("nbtable").innerHTML = `<thead><tr>${COLS.map(x => `<th class="${x[3] ? "n" : ""}" data-k="${x[0]}" ${x[0] === sortK ? `aria-sort="${sortDir > 0 ? "ascending" : "descending"}"` : ""}>${x[1]}</th>`).join("")}</tr></thead><tbody>` +
       rows.map(n => `<tr data-id="${n.id}">${COLS.map(x => { const v = x[2](n); return `<td class="${x[3] ? "n" : ""}">${v == null || (typeof v === "number" && !isFinite(v)) ? "–" : x[4] ? x[4](v) : x[3] ? fmt(v) : v}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
     document.querySelectorAll("#nbtable th").forEach(th => th.addEventListener("click", () => { if (sortK === th.dataset.k) sortDir *= -1; else { sortK = th.dataset.k; sortDir = COLS.find(x => x[0] === sortK)[3] ? -1 : 1; } renderTable(); }));
@@ -1836,7 +1949,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   const dnEls = { cls: document.getElementById("dncls"), nb: document.getElementById("dnnb") }, txEls = { cls: document.getElementById("txcls"), nb: document.getElementById("txnb") };
   function paSave() { try { localStorage.setItem("egm-dens", JSON.stringify([hlId, dnCls, txCls])); } catch (e) {} }
   function renderActive() { if (!document.getElementById("panel-density").hidden) renderDensity(); if (!document.getElementById("panel-taxbase").hidden) renderTax(); if (!document.getElementById("panel-lots").hidden) renderLots(); }
-  function setHl(id) { hlId = id; paSave(); renderActive(); }
+  function setHl(id) { setNb(id); }
 
   // comparison set, shared by both tabs
   const REF_MODES = ["ref", "stage", "era", "near", "top", "custom"];
@@ -2103,7 +2216,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   const FT = 3.28084, SQFT = 10.7639, AC = 0.404686; // m→ft, m²→sq ft, per ha→per acre
   const FRN = FR && FR.enabled !== false ? FR.neighbourhoods : null;
   const LF_TYPES = { single: "Single detached", semi: "Semi-detached", row: "Row house", all_res: "All residential lots" };
-  let lfType = "single", lfMeasure = "width", lfUnits = "ft", lfPicks = ["Blatchford Area", "The Uplands", "Keswick", "Griesbach"].map(s => nameToId.get(s.toLowerCase())).filter(Boolean);
+  let lfAuto = true, lfAutoNote = "", lfType = "single", lfMeasure = "width", lfUnits = "ft", lfPicks = ["Blatchford Area", "The Uplands", "Keswick", "Griesbach"].map(s => nameToId.get(s.toLowerCase())).filter(Boolean);
   try { const s = JSON.parse(localStorage.getItem("egm-lots") || "null"); if (s) { if (LF_TYPES[s[0]]) lfType = s[0]; if (s[1]) lfMeasure = s[1]; if (s[2] === "m" || s[2] === "ft") lfUnits = s[2]; if (Array.isArray(s[3])) lfPicks = s[3].filter(i => byId.has(i)).slice(0, 4); } } catch (e) {}
   const lfSave = () => { try { localStorage.setItem("egm-lots", JSON.stringify([lfType, lfMeasure, lfUnits, lfPicks])); } catch (e) {} };
   const ft = () => lfUnits === "ft";
@@ -2131,7 +2244,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   else {
     const lfEls = { type: document.getElementById("lftype"), measure: document.getElementById("lfmeasure"), units: document.getElementById("lfunits"), nb: document.getElementById("lfnb") };
     lfEls.type.value = lfType; lfEls.units.value = lfUnits;
-    lfEls.type.addEventListener("change", () => { lfType = lfEls.type.value; lfSave(); renderLots(); });
+    lfEls.type.addEventListener("change", () => { lfType = lfEls.type.value; lfAuto = false; lfAutoNote = ""; lfSave(); renderLots(); });
     lfEls.measure.addEventListener("change", () => { lfMeasure = lfEls.measure.value; lfSave(); renderLots(); });
     lfEls.units.addEventListener("change", () => { lfUnits = lfEls.units.value; lfSave(); renderLots(); });
     lfEls.nb.addEventListener("change", () => { const id = nameToId.get(lfEls.nb.value.trim().toLowerCase()); if (id) setHl(id); else lfEls.nb.value = byId.get(hlId).name; });
@@ -2149,6 +2262,19 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   }
   function renderLots() {
     if (!FRN) return;
+    if (lfAuto) { // on load or when the neighbourhood changes, never open on an empty view
+      lfAuto = false; lfAutoNote = "";
+      const r0 = FRN[hlId] || {}, cnt = t => r0[t] ? r0[t].n : 0;
+      if (!cnt(lfType)) {
+        const alt = ["single", "semi", "row"].filter(t => cnt(t)).sort((a, b) => cnt(b) - cnt(a))[0] || (cnt("all_res") ? "all_res" : null);
+        if (alt) {
+          const noun = t => t === "all_res" ? "residential" : LF_TYPES[t].toLowerCase();
+          lfAutoNote = `${byId.get(hlId).name} has fewer than ${FR.min_n} ${noun(lfType)} lots, so this shows ${alt === "all_res" ? "all residential lots" : noun(alt) + " lots"}.`;
+          lfType = alt; document.getElementById("lftype").value = lfType;
+        }
+      }
+    }
+    const an = document.getElementById("lfautonote"); an.textContent = lfAutoNote; an.hidden = !lfAutoNote;
     const m = lfM(), hl = byId.get(hlId), rec = FRN[hlId], st = lfStat(hlId), C = FR.city[lfType];
     const ms = document.getElementById("lfmeasure");
     ms.innerHTML = LF_M.map(x => `<option value="${x[0]}">${x[1]()}</option>`).join(""); ms.value = m[0];
@@ -2192,7 +2318,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     document.getElementById("lfcmp").innerHTML = ids.length ? head + cmpBody(cmpRows.map(r => r[0]), (st_, k) => cmpRows[k][1](st_), k => cmpRows[k][1](C)) : `<tbody><tr><td>Add neighbourhoods to compare.</td></tr></tbody>`;
     const bl = bandLabels(), bshare = (s, k) => s ? `${fmt(s.width_bands[k])} <small class="note">${d3.format(".0%")(s.width_bands[k] / s.n)}</small>` : "–";
     document.getElementById("lfbands").innerHTML = ids.length ? head.replace("<th></th>", "<th>Lot width</th>") + cmpBody(bl, (st_, k) => bshare(st_, k), k => bshare(C, k)) : "";
-    document.querySelectorAll("#lfcmp [data-lftype], #lfbands [data-lftype]").forEach(b => b.addEventListener("click", () => { lfType = b.dataset.lftype; document.getElementById("lftype").value = lfType; lfSave(); renderLots(); }));
+    document.querySelectorAll("#lfcmp [data-lftype], #lfbands [data-lftype]").forEach(b => b.addEventListener("click", () => { lfType = b.dataset.lftype; lfAuto = false; lfAutoNote = ""; document.getElementById("lftype").value = lfType; lfSave(); renderLots(); }));
 
     renderLotsTime();
 
@@ -2250,7 +2376,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     }
   }
   function renderLotsTime() {
-    const O = FR.over_time; if (!O) return;
+    const O = FR.over_time, blk = document.getElementById("lftimeblock"); if (blk) blk.hidden = !O; if (!O) return;
     const nar = innerWidth < 600, cw = nar ? 420 : 560, yf = v => d3.format(".0f")(v);
     const wTip = r => `${f1(lenU(r[2]))} ${LU()} · ${f0(areaU(r[5]))} ${AU()} · ${fmt(r[0])} lots`;
     const nw = O.by_year.new, inf = O.by_year.infill;
@@ -2327,17 +2453,58 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     `<b>Classification</b> (Developing / Redeveloping / Industrial) comes from the City's neighbourhood classification on development permits. Redeveloping covers mature and established neighbourhoods.`,
     PA ? `<b>Density and tax base</b>: <a href="${PA.sources.current}" target="_blank" rel="noopener">Property Assessment Data (current)</a> and <a href="${PA.sources.historical}" target="_blank" rel="noopener">Property Assessment Data (historical)</a> for lots, values and land use; <a href="${PA.sources.info}" target="_blank" rel="noopener">Property Information</a> for lot sizes and building details; and <a href="${PA.sources.tax}" target="_blank" rel="noopener">Property and Education Tax Rates</a> for the municipal rates. Figures use the ${PA.roll_year} roll, with conditions as of ${PA.condition_date}.` : `The density and tax figures come from the City of Edmonton's Property Assessment Data, Property Information and Property and Education Tax Rates open data. They are not available right now.`,
     FRN ? `<b>Lots &amp; frontage</b>: lot outlines from the City of Edmonton's public map server ("Title Lots" layer, downloaded ${FR.lots_downloaded}), each placed in a neighbourhood by its centre point. Width is the short side of the smallest rectangle that fits around the lot and depth the long side; on a regular lot the width is the street frontage. Lots that fill less than ${d3.format(".0%")(FR.irregular_below)} of that rectangle (pie, flag and curved lots) are counted as irregular and left out of the widths. Housing type comes from, in order: the row-housing zones (${FR.row_zones.join(", ")}); a new single, semi or row permit at the lot's address (<a href="${S.building_permits}" target="_blank" rel="noopener">building permits</a>, 2009 onward); or a neighbouring lot's semi or row permit, for buildings split across several titles. A semi or row building that sits whole on one lot ${FR.whole_building_min_m} m or wider is left out of the per-lot figures. Lots with no type count only under "All residential lots", so neighbourhoods built before 2009 are mostly unlabelled. Value and tax are for finished homes on the ${FR.roll_year} assessment roll, matched to the lot by plan, block and lot: assessed value times the residential municipal rate (education tax excluded). Tax per foot of frontage and per acre are total tax divided by total width or total lot area. Statistics need at least ${FR.min_n} lots. For the changes over time, each lot is dated by the year its subdivision plan was registered (plan numbers carry the year from about ${FR.over_time ? FR.over_time.plan_year_from : 1975}), or on older plans by the year its house was built; houses rebuilt on lots from older plans are left out because the lot's own date is unknown, and infill means a lot created at least ${FR.over_time ? FR.over_time.infill_gap : 15} years after most of its neighbourhood. As a check, lot edges that run along the City's mapped curbs are compared with the width; curbs are not yet mapped on many new streets. These figures come from mapping outlines, not legal survey plans, and only neighbourhood totals are published.` : null,
-  ].map((t, i) => t ? `<details><summary>${FAQ_Q[i]}</summary><p>${t}</p></details>` : "").join("");
-  document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setTab(a.dataset.goto); history.replaceState(null, "", "#" + a.dataset.goto); document.querySelector(".tabs").scrollIntoView(); }));
+  ].map((t, i) => t ? `<details id="faq-m${i}"><summary>${FAQ_Q[i]}</summary><p>${t}</p></details>` : "").join("");
+  document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); setTab(a.dataset.goto); document.querySelector(".tabs").scrollIntoView(); }));
+
+  // ---------- one current neighbourhood, shared by every tab
+  function setNb(id, rerender = true) {
+    if (!byId.has(id)) return;
+    select(id); contribId = id; hlId = id; lfAuto = true; paSave();
+    if (rerender) { const t = curTab(); if (t === "rankings") renderContrib(); else renderActive(); }
+    syncUrl();
+  }
+
+  // ---------- shareable links: #tab or #tab/neighbourhood-name (the neighbourhood number also works)
+  const TAB_KEYS = ["map", "plans", "pace", "rankings", "density", "lots", "taxbase", "cmhc", "compare", "table", "faq"];
+  const NB_TABS = new Set(["map", "rankings", "density", "lots", "taxbase"]);
+  const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slugToId = new Map(nbs.map(n => [slug(n.name), n.id]));
+  let routing = false;
+  function curTab() { const b = tabs.find(x => x.getAttribute("aria-selected") === "true"); return b ? b.dataset.tab : "map"; }
+  function viewHash() { const t = curTab(); return "#" + t + (NB_TABS.has(t) && selected ? "/" + slug(byId.get(selected).name) : ""); }
+  function syncUrl() { if (routing) return; const h = viewHash(); if (h !== location.hash) history.pushState(null, "", h); }
+  function parseHash() {
+    const [t, s] = decodeURIComponent(location.hash.slice(1)).split("/");
+    const tab = TAB_KEYS.includes(t) && !(t === "lots" && !FRN) ? t : null;
+    const nb = s ? (slugToId.get(slug(s)) || (byId.has(s) ? s : null)) : null;
+    return { tab, nb };
+  }
+  function applyHash() {
+    const r = parseHash(); routing = true;
+    if (r.nb && r.nb !== selected) setNb(r.nb, false);
+    setTab(r.tab || "map");
+    routing = false;
+    if (viewHash() !== location.hash) history.replaceState(null, "", viewHash());
+  }
 
   // ---------- initial state
-  let m0 = 0, nb0 = null, t0 = "map";
+  let m0 = 0, nb0 = null;
   try { m0 = +(localStorage.getItem("egm-metric") || 0); nb0 = localStorage.getItem("egm-nb");  } catch (e) {}
-  const h = location.hash.slice(1); if (["map", "plans", "pace", "rankings", "density", "lots", "taxbase", "cmhc", "compare", "table", "faq"].includes(h) && !(h === "lots" && !FRN)) t0 = h;
   msel.value = String(m0 < METRICS.length ? m0 : 0);
   paint();
-  select(nb0 && byId.has(nb0) ? nb0 : nameToId.get("the orchards at ellerslie") || nbs[0].id);
-  setTab(t0);
+  const r0 = parseHash();
+  routing = true;
+  setNb(r0.nb || (nb0 && byId.has(nb0) ? nb0 : nameToId.get("blatchford area") || nbs[0].id), false);
+  setTab(r0.tab || "map");
+  routing = false;
+  history.replaceState(null, "", viewHash());
+  addEventListener("popstate", applyHash);
+  addEventListener("hashchange", applyHash);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".copylink"); if (!b) return;
+    const done = ok => { b.textContent = ok ? "Link copied" : "Copy the address bar"; setTimeout(() => { b.textContent = "Copy link to this view"; }, 2000); };
+    try { navigator.clipboard.writeText(location.href).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+  });
   document.addEventListener("egm-themechange", () => {
     paint(); select(selected); stackedBars(document.getElementById("citychart"), cityRows, { w: 1200, h: 260 });
     setTab(tabs.find(b => b.getAttribute("aria-selected") === "true").dataset.tab);
