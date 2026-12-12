@@ -62,28 +62,32 @@ button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 /* header: sunset band over a perspective grid (the brand, in both themes) */
-.top { position: relative; overflow: hidden; border: 1px solid #3f2152; border-radius: 10px; padding: 24px 24px 74px; background: linear-gradient(180deg, #24003a 0%, #3a0a52 45%, #6a1a6e 75%, #b8336f 100%); color: var(--band-ink); }
-.top .skyline { position: absolute; right: 2%; bottom: 58px; width: min(28%, 252px); height: auto; filter: drop-shadow(0 0 6px rgba(255, 106, 213, 0.55)); pointer-events: none; }
-.top .hgrid { position: absolute; left: -20%; right: -20%; bottom: -2px; height: 90px; transform: perspective(220px) rotateX(58deg); transform-origin: bottom; pointer-events: none;
+.top { position: relative; overflow: hidden; overflow: clip; border: 1px solid #3f2152; border-radius: 10px; padding: 14px 20px 30px; background: linear-gradient(180deg, #24003a 0%, #3a0a52 45%, #6a1a6e 75%, #b8336f 100%); color: var(--band-ink); }
+.top .skyline { position: absolute; right: 2%; bottom: 16px; width: min(14%, 130px); height: auto; filter: drop-shadow(0 0 6px rgba(255, 106, 213, 0.55)); pointer-events: none; }
+.top .hgrid { position: absolute; left: -20%; right: -20%; bottom: -2px; height: 34px; transform: perspective(220px) rotateX(58deg); transform-origin: bottom; pointer-events: none;
   background-image: linear-gradient(var(--magenta) 1px, transparent 1px), linear-gradient(90deg, var(--magenta) 1px, transparent 1px); background-size: 44px 22px; opacity: 0.55; }
-.top .hcopy { position: relative; z-index: 1; padding-right: 52px; }
+.top .hcopy { position: relative; z-index: 1; }
+.top .hcopy h1 { padding-right: 320px; }
+.top .hmeta { padding-right: 150px; }
+.top .hmeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+.top .hstats { margin: 0; font-size: 15px; line-height: 1.4; color: var(--band-ink); }
+.top .hstats b { font: 500 15.5px var(--f-data); color: var(--band-accent); }
+.hlinks { position: absolute; top: 10px; right: 58px; z-index: 2; display: flex; gap: 6px 18px; align-items: center; }
+.hdrlink { font: 500 14px var(--f-body); color: #85ffc7; background: none; border: 0; padding: 8px 0; min-height: 34px; text-decoration: none; cursor: pointer; border-bottom: 1px solid rgba(133, 255, 199, 0.5); }
+.hdrlink:hover, .hdrlink.on { color: #fff; border-bottom-color: #fff; }
+.hdrlink:focus-visible { outline: 2px solid #85ffc7; outline-offset: 2px; }
 .top .eyebrow { font: 500 11px/1.2 var(--f-data); letter-spacing: 0.14em; color: var(--band-accent); }
-.top h1 { font: 800 clamp(22px, 4.2vw, 40px)/1.08 var(--f-title); letter-spacing: 0.04em; text-transform: uppercase; margin: 8px 0 6px; color: transparent;
+.top h1 { font: 800 clamp(20px, 2.6vw, 32px)/1.08 var(--f-title); letter-spacing: 0.04em; text-transform: uppercase; margin: 2px 0 6px; color: transparent;
   background: linear-gradient(180deg, #ffffff 0%, #d9e9ff 48%, #8b7bb8 52%, #f2e6ff 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 10px rgba(255, 106, 213, 0.45)); }
 .top h1 span { background: linear-gradient(180deg, #c8fff0, #85ffc7); -webkit-background-clip: text; background-clip: text; }
-.top .asof { color: var(--band-ink-2); font-size: 14px; }
+.top .asof { color: var(--band-ink-2); font-size: 13px; }
 .top .asof .mono { color: var(--band-accent); }
-.lights { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font: 500 11px var(--f-data); color: var(--band-ink-2); letter-spacing: 0.08em; text-transform: uppercase; align-items: center; }
-.light { display: inline-flex; align-items: center; gap: 6px; }
-.light i { width: 9px; height: 9px; border-radius: 50%; background: #7d6b8c; }
-.light.on i { background: #85ffc7; box-shadow: var(--glow-a); }
-.light.stale i { background: var(--warn); box-shadow: none; }
 .themebtn { position: absolute; top: 12px; right: 12px; z-index: 2; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(133, 255, 199, 0.6); background: rgba(18, 0, 26, 0.45); color: #85ffc7; cursor: pointer; }
 .themebtn:hover { background: rgba(18, 0, 26, 0.7); }
 .themebtn:focus-visible { outline: 2px solid #85ffc7; outline-offset: 2px; }
 .themebtn svg { width: 18px; height: 18px; }
-@media (max-width: 900px) { .top .skyline { width: 32%; bottom: 40px; } }
-@media (max-width: 600px) { .top { padding: 20px 16px 64px; } .top .skyline { opacity: 0.45; width: 40%; bottom: 36px; right: 0; } .top .hcopy { padding-right: 40px; } }
+@media (max-width: 900px) { .top .skyline { width: 22%; bottom: 14px; opacity: 0.6; } }
+@media (max-width: 600px) { .top { padding: 10px 16px 26px; } .top .skyline { opacity: 0.3; width: 34%; bottom: 12px; right: 0; } .top .hcopy { padding-right: 0; max-width: none; } .top .hcopy h1, .top .hmeta { padding-right: 0; } .hlinks { position: static; padding-right: 44px; flex-wrap: wrap; } .top h1 { margin-top: 6px; } .top .hstats { font-size: 14.5px; } }
 .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-block: 16px; }
 .kpi { background: var(--panel); padding: 12px 14px; min-width: 0; }
 .kpi b { display: block; font-size: 22px; font-weight: 500; margin-top: 4px; }
@@ -91,10 +95,8 @@ button, select, input { font: inherit; color: inherit; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* tabs */
-.hdrfaq { position: absolute; top: 18px; right: 58px; z-index: 2; font: 500 12px var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: #85ffc7; text-decoration: none; padding: 4px 0; border-bottom: 1px solid rgba(133, 255, 199, 0.5); }
-.hdrfaq:hover { color: #fff; border-bottom-color: #fff; }
 .groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
-@media (max-width: 760px) { .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .grp small { display: none; } .grp b { font-size: 15px; } .grp { padding: 8px 12px 10px; } .hdrfaq { top: 16px; right: 54px; } }
+@media (max-width: 760px) { .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .grp small { display: none; } .grp b { font-size: 15px; } .grp { padding: 8px 12px 10px; } }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 16px; }
 .tab { background: none; border: 0; padding: 10px 14px; font: 600 17px var(--f-display); letter-spacing: 0.02em; color: var(--ink-2); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
@@ -242,7 +244,10 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 #contribtable tr.sel td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
 .btn { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--ink); }
 .btn:hover { border-color: var(--ink-3); }
-.welcome { margin: 0 0 20px; border-bottom: 1px solid var(--rule); }
+.welcome { position: relative; margin: 12px 0 0; padding: 14px 48px 12px 18px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+.welcome h2 { font-size: 18px; margin: 0 0 6px; }
+.welcomex { position: absolute; top: 6px; right: 8px; width: 40px; height: 40px; border: 0; background: none; color: var(--ink-2); font-size: 24px; line-height: 1; cursor: pointer; border-radius: 6px; }
+.welcomex:hover { color: var(--ink); background: var(--rule-2); }
 .welcome ol { margin: 0; padding-left: 20px; font-size: 15px; color: var(--ink-2); max-width: 95ch; }
 .welcome li { margin: 4px 0; } .welcome li b { color: var(--ink); }
 .tabhead { margin: 4px 0 16px; }
@@ -338,11 +343,10 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 @media (prefers-reduced-motion: no-preference) { .bar i, td .mini i { transition: width 0.4s ease; } }
 /* ---- section navigation: a dark band in both themes so it reads as the site's controls, not content ---- */
 .nav { position: relative; margin: 0 0 18px; padding: 12px 12px 12px; border-radius: 12px; border: 1px solid rgba(255, 106, 213, 0.45); background: linear-gradient(135deg, #24003a 0%, #3a0a52 55%, #5a1468 100%); box-shadow: 0 0 22px rgba(255, 106, 213, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-.nav::before { content: "Explore the data"; display: block; margin: 0 4px 10px; font: 500 11px/1.3 var(--f-data); letter-spacing: 0.12em; text-transform: uppercase; color: #85ffc7; }
-:root .nav .grp { text-align: left; cursor: pointer; font: inherit; color: #eadcf3; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(133, 255, 199, 0.28); border-radius: 10px; padding: 10px 14px 12px; transition: background 0.15s, border-color 0.15s; }
+:root .nav .grp { text-align: left; cursor: pointer; font: inherit; color: #eadcf3; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(133, 255, 199, 0.28); border-radius: 10px; padding: 10px 14px; min-height: 44px; transition: background 0.15s, border-color 0.15s; }
 :root .nav .grp:hover { background: rgba(133, 255, 199, 0.10); border-color: rgba(133, 255, 199, 0.6); }
 :root .nav .grp .n { display: block; font: 500 11px/1.3 var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: #ff6ad5; }
-:root .nav .grp b { display: block; font: 600 17px/1.25 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; color: #ffffff; margin: 3px 0 4px; }
+:root .nav .grp b { display: block; font: 600 17px/1.25 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; color: #ffffff; margin: 0; }
 :root .nav .grp small { display: block; font-size: 12px; color: #cdb8dc; }
 :root .nav .grp[aria-current="true"] { background: #85ffc7; border-color: #85ffc7; box-shadow: 0 0 14px rgba(133, 255, 199, 0.45); }
 :root .nav .grp[aria-current="true"] .n, :root .nav .grp[aria-current="true"] b, :root .nav .grp[aria-current="true"] small { color: #12001a; }
@@ -366,16 +370,13 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 </svg>
     <div class="hgrid" aria-hidden="true"></div>
     <button type="button" class="themebtn" id="themebtn" aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4 A8 8 0 0 1 12 20 Z" fill="currentColor"/></svg></button>
-    <a href="#faq" class="hdrfaq" data-goto="faq">FAQ &amp; sources</a>
+    <div class="hlinks">
+      <button type="button" class="hdrlink" id="helpbtn" aria-expanded="false" aria-controls="welcome">How to use this site</button>
+      <a href="#faq" class="hdrlink" data-goto="faq">FAQ &amp; sources</a>
+    </div>
     <div class="hcopy">
-      <div class="eyebrow">City of Edmonton open data · neighbourhoods &amp; statutory plans</div>
       <h1>Edmonton Growth <span>Monitor</span></h1>
-      <div class="asof" id="asof">Loading data…</div>
-      <div class="lights" id="lights">
-        <span class="light" id="lt-permits"><i></i>Permits</span>
-        <span class="light" id="lt-assess"><i></i>Assessments</span>
-        <span class="light" id="lt-cmhc"><i></i>CMHC</span>
-      </div>
+      <div class="hmeta"><p class="hstats" id="hstats"></p><div class="asof" id="asof">Loading data…</div></div>
     </div>
   </header>
   <script>
@@ -390,14 +391,23 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     });
   })();
   </script>
-  <div class="kpis" id="kpis"></div>
+
+  <section class="welcome" id="welcome" hidden aria-labelledby="welcometitle">
+    <button type="button" class="welcomex" id="welcomex" aria-label="Close how to use this site">×</button>
+    <h2 id="welcometitle">How to use this site</h2>
+    <ol>
+      <li><b>What it is.</b> A monitor of where Edmonton is adding homes, what that growth produces and how statutory plans are tracking, built from City of Edmonton, CMHC and Statistics Canada data.</li>
+      <li><b>Pick a neighbourhood</b> by clicking the map or typing in the box on any tab. Your choice follows you from tab to tab, and <i>Copy link</i> shares exactly what you are looking at.</li>
+      <li><b>Words with a dotted underline</b> explain themselves when you hover or tap. Sources and methods are under <a href="#faq" data-goto="faq">FAQ &amp; sources</a>.</li>
+    </ol>
+  </section>
 
   <nav class="nav" aria-label="Sections">
   <div class="groups">
-    <button type="button" class="grp" data-grp="growth"><span class="n">01 · Growth</span><b>Where is growth happening?</b><small>Map · Rankings · Housing starts</small></button>
-    <button type="button" class="grp" data-grp="produce"><span class="n">02 · Outcomes</span><b>What does growth produce?</b><small>Density · Lots &amp; frontage · Tax base</small></button>
-    <button type="button" class="grp" data-grp="plans"><span class="n">03 · Plans</span><b>How are plans tracking?</b><small>Plan buildout · Build-out pace</small></button>
-    <button type="button" class="grp" data-grp="lookup"><span class="n">04 · Look up</span><b>Look up a place</b><small>Compare · All neighbourhoods</small></button>
+    <button type="button" class="grp" data-grp="growth"><b>Where is growth happening?</b></button>
+    <button type="button" class="grp" data-grp="produce"><b>What does growth produce?</b></button>
+    <button type="button" class="grp" data-grp="plans"><b>How are plans tracking?</b></button>
+    <button type="button" class="grp" data-grp="lookup"><b>Look up a place</b></button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-map" aria-selected="true" data-tab="map">Neighbourhood map</button>
@@ -414,14 +424,6 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   </div>
   </nav>
 
-  <details class="more welcome" id="welcome">
-    <summary>New here? Three things to know<small>What this site is, how to pick a neighbourhood, and where the sources are</small></summary>
-    <ol class="morebody">
-      <li><b>What it is.</b> A monitor of where Edmonton is adding homes, what that growth produces and how statutory plans are tracking, built from City of Edmonton, CMHC and Statistics Canada data.</li>
-      <li><b>Pick a neighbourhood</b> by clicking the map or typing in the box on any tab. Your choice follows you from tab to tab, and <i>Copy link</i> shares exactly what you are looking at.</li>
-      <li><b>Words with a dotted underline</b> explain themselves when you hover or tap. Sources and methods are under <a href="#faq" data-goto="faq">FAQ &amp; sources</a>.</li>
-    </ol>
-  </details>
 
   <section id="panel-map">
     <div class="tabhead">
@@ -1107,10 +1109,12 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 <script>
 (async function () {
   {
-    const wl = document.getElementById("welcome");
+    const wl = document.getElementById("welcome"), hb = document.getElementById("helpbtn");
+    const show = (on, save) => { wl.hidden = !on; hb.setAttribute("aria-expanded", String(on)); hb.classList.toggle("on", on); if (save) try { localStorage.setItem("egm-welcome", on ? "open" : "closed"); } catch (e) {} };
     let st = null; try { st = localStorage.getItem("egm-welcome"); } catch (e) {}
-    wl.open = st ? st === "open" : !!window.EGM_FIRST;
-    wl.addEventListener("toggle", () => { try { localStorage.setItem("egm-welcome", wl.open ? "open" : "closed"); } catch (e) {} });
+    show(st ? st === "open" : !!window.EGM_FIRST, false);
+    hb.addEventListener("click", () => { show(wl.hidden, true); if (!wl.hidden) wl.scrollIntoView({ block: "nearest" }); });
+    document.getElementById("welcomex").addEventListener("click", () => { show(false, true); hb.focus({ preventScroll: true }); });
   }
   const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f"), pct = v => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : "") + d3.format(".1f")(v) + "%";
   const money = v => v >= 1e9 ? "$" + d3.format(".1f")(v / 1e9) + "B" : v >= 1e6 ? "$" + d3.format(".0f")(v / 1e6) + "M" : "$" + d3.format(",.0f")(v);
@@ -1172,21 +1176,8 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   const totVal = d3.sum(nbs, n => n.tot_now || 0);
   const tracked = plans.filter(p => p.target && p.target.units && !p.arp);
   const arps = plans.filter(p => p.arp);
-  const remaining = d3.sum(tracked, p => p.remaining_units || 0);
-  document.getElementById("asof").innerHTML = `Data refreshed <span class="mono">${D.generated.replace("T", " ")}</span> · updates weekly`;
-  [["lt-permits", "Permits", D.generated], ["lt-assess", "Assessments", PA && PA.generated], ["lt-cmhc", "CMHC", CM && CM.generated]].forEach(([id, label, g]) => {
-    const el = document.getElementById(id), t = g ? Date.parse(g) : NaN;
-    if (isNaN(t)) { el.title = label + " data not loaded"; return; }
-    el.classList.add(Date.now() - t <= 8 * 864e5 ? "on" : "stale");
-    el.title = label + " data refreshed " + g.slice(0, 10);
-  });
-  document.getElementById("kpis").innerHTML = [
-    [fmt(d3.sum(nbs, n => n.pop["2021"] || 0)), "Population, 2021 federal census"],
-    [fmt(sumY(String(LY)) - sumY(String(LY), "demo")), `Net units permitted in ${LY}`],
-    [fmt(sumY(String(CY)) - sumY(String(CY), "demo")), `Net units permitted ${CY} year to date`],
-    [money(totVal), `Total assessed value, ${CY} roll`],
-    [fmt(remaining), `Units left to build in ${tracked.length} approved neighbourhood plans`],
-  ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
+  document.getElementById("asof").innerHTML = `Data refreshed <span class="mono">${D.generated.replace("T", " ")}</span>, updated weekly`;
+  document.getElementById("hstats").innerHTML = `<b>${fmt(sumY(String(CY)) - sumY(String(CY), "demo"))}</b> net new homes permitted so far in ${CY}, and <b>${fmt(sumY(String(LY)) - sumY(String(LY), "demo"))}</b> in ${LY}.`;
 
   // ---------- hover definitions (DRAFT wording; the same text is in design/GLOSSARY-DRAFT.md)
   const INFILL_GAP = FR && FR.over_time ? FR.over_time.infill_gap : 15;
