@@ -120,8 +120,6 @@ select, input[type="search"] { background: var(--panel); border: 1px solid var(-
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-top: 1px solid var(--rule-2); font-size: 12.5px; color: var(--ink-2); }
 .ramp { display: flex; align-items: stretch; }
 .chorokey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12px var(--f-data); color: var(--ink-2); }
-.maphint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); }
-.maphint::before { content: "👆"; font-size: 15px; }
 @keyframes flashsel { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 :root:not([data-theme="light"]) .flash { --accent: var(--accent-soft); }
 @media (prefers-reduced-motion: no-preference) { .flash { animation: flashsel 1.2s ease-out; } }
@@ -206,7 +204,6 @@ td .mini i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
 .flag.even { color: var(--ink-3); border: 1px solid var(--rule); }
 .tablehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 16px; margin-block: 22px 8px; }
 .tablehead h2 { font-size: 22px; }
-.lede { max-width: 72ch; color: var(--ink-2); margin: 0 0 12px; }
 
 /* compare */
 .smallmult { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
@@ -234,11 +231,6 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 .kpis.cm { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; }
 @media (max-width: 900px) { .kpis.cm { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .chart h3 { font-size: 18px; margin-bottom: 2px; }
-.rankgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "hl hr" "tl tr"; gap: 0 20px; align-items: stretch; }
-.rankgrid > .tablehead { margin-block: 0 8px; }
-.rk-hl { grid-area: hl; } .rk-hr { grid-area: hr; } .rk-tl { grid-area: tl; } .rk-tr { grid-area: tr; }
-.rankgrid > .tablewrap { overflow-y: auto; }
-@media (max-width: 1350px) { .rankgrid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hl" "tl" "hr" "tr"; } .rk-hr { margin-top: 22px !important; } }
 .leader { display: block; white-space: nowrap; }
 .leader small { color: var(--ink-3); font-family: var(--f-data); font-size: 11.5px; }
 #ranktable td.rk { color: var(--ink-3); font-family: var(--f-data); width: 3ch; }
@@ -432,6 +424,10 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   </details>
 
   <section id="panel-map">
+    <div class="tabhead">
+      <h2 class="tabtitle">Where is Edmonton adding homes?</h2>
+      <p class="tabsub">Colour the map by a measure, then click a neighbourhood or type its name to see its figures.</p>
+    </div>
     <div class="controls">
       <label for="metric">Colour neighbourhoods by
         <select id="metric"></select>
@@ -458,15 +454,35 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="file" id="file"></div>
     </div>
     <div class="tablehead">
-      <div><h2>City-wide units permitted</h2><div class="note">Net new dwelling units on building permits issued, by building type. Current year is year-to-date.</div></div>
+    <details class="more" id="mapmore1">
+      <summary>City-wide units permitted by year<small>Net new homes on building permits, by building type</small></summary>
+      <div class="morebody">
+      <div><div class="note">Net new dwelling units on building permits issued, by building type. Current year is year-to-date.</div></div>
       <div class="serieskey" id="citykey"></div>
     </div>
     <div class="card chart" id="citychart"></div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-plans" hidden>
-    <p class="lede">Each approved neighbourhood plan (NSP / NASP) sets a buildout target in its Land Use &amp; Population Statistics table. This ledger sets those targets against the dwellings on the ground today, and compares the housing mix the plan assumed with the mix actually being permitted.</p>
+    <div class="tabtop">
+    <div class="tabhead">
+      <h2 class="tabtitle">How far along are the neighbourhood plans?</h2>
+      <p class="tabsub">Each approved neighbourhood plan (NSP or NASP) sets how many homes it expects when built out. This compares those targets with the homes on the ground today.</p>
+    </div>
+    <p class="callout headline" id="pllede"></p>
+    </div>
     <div class="controls">
+      <label class="chk" for="plansactive"><input type="checkbox" id="plansactive"> Only plans still building out (under 90%)</label>
+    </div>
+    <div class="card chart" style="margin-bottom:18px"><h3>Where the homes are still to come</h3>
+      <div class="note">One dot per plan. Further right is more built out; higher up has more homes left to build. Bigger dots plan more homes in total. Hover for detail; click to see the neighbourhood on the map. <span id="plchartnote"></span></div>
+      <div id="plchart"></div></div>
+    <details class="more" id="plmore1">
+      <summary>All neighbourhood plans (NSPs and NASPs)<small>Target, homes today, homes left and housing mix for each plan, with a CSV download</small></summary>
+      <div class="morebody">
+    <div class="controls plsortrow">
       <label for="plansort">Sort by
         <select id="plansort">
           <option value="recent">Units permitted, last 5 years</option>
@@ -477,25 +493,35 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
           <option value="mixgap">Mix vs plan</option>
         </select>
       </label>
-      <label class="chk" for="plansactive"><input type="checkbox" id="plansactive"> Only plans still building out (under 90%)</label>
     </div>
-    <p class="callout headline" id="pllede"></p>
-    <div class="card chart" style="margin-bottom:18px"><h3>Where the homes are still to come</h3>
-      <div class="note">One dot per plan. Further right is more built out; higher up has more homes left to build. Bigger dots plan more homes in total. Hover for detail; click to see the neighbourhood on the map. <span id="plchartnote"></span></div>
-      <div id="plchart"></div></div>
-    <div class="tablehead" style="margin-top:4px"><div><h2>Neighbourhood plans (NSPs and NASPs)</h2><div class="note">Plans with a buildout target. Click a row to see its neighbourhood on the map.</div></div><button class="btn" id="plcsv" type="button">Download CSV</button></div>
+    <div class="tablehead" style="margin-top:4px"><div><div class="note">Plans with a buildout target. Click a row to see its neighbourhood on the map.</div></div><button class="btn" id="plcsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="plantable"></table></div>
-    <div class="tablehead"><div><h2>Redevelopment plans (ARPs)</h2><div class="note">ARPs have no standard statistics table, so each is measured against the target it states: total units, new units since adoption, or residents at buildout.</div></div></div>
+      </div>
+    </details>
+    <details class="more" id="plmore2">
+      <summary>Redevelopment plans (ARPs)<small>Each measured against the target it states</small></summary>
+      <div class="morebody">
+    <div class="tablehead"><div><div class="note">ARPs have no standard statistics table, so each is measured against the target it states: total units, new units since adoption, or residents at buildout.</div></div></div>
     <div class="tablewrap"><table id="arptable"></table></div>
-    <div class="tablehead"><div><h2>Plans without buildout figures here</h2><div class="note">Area structure plans that roll up several NSPs, and industrial plans. Their boundaries still appear on the map.</div></div></div>
+      </div>
+    </details>
+    <details class="more" id="plmore3">
+      <summary>Plans without buildout figures here<small>Area structure plans that roll up several NSPs, and industrial plans</small></summary>
+      <div class="morebody">
+    <div class="tablehead"><div><div class="note">Area structure plans that roll up several NSPs, and industrial plans. Their boundaries still appear on the map.</div></div></div>
     <div class="tablewrap"><table id="otherplans"></table></div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-pace" hidden>
-    <p class="lede">How long each statutory plan took to see its first home permit, and how quickly its planned units have been permitted since. Every greenfield plan whose whole build-out falls inside the permit data (2009 onward) is a benchmark.</p>
-    <div class="tablehead" style="margin-top:4px"><div><h2>Plan approval to first home permit</h2><div class="note">Statutory plans only: area structure plans (ASP), neighbourhood area structure plans (NASP) and the City Centre ARP. Neighbourhood structure plans sit under an ASP and are listed in the table below.</div></div><div class="serieskey" id="lagkey"></div></div>
+    <div class="tabtop">
+    <div class="tabhead">
+      <h2 class="tabtitle">How fast do plans build out?</h2>
+      <p class="tabsub">How quickly each plan's planned homes have been permitted since its first home permit, against every greenfield plan whose whole build-out falls inside the permit data (2009 on).</p>
+    </div>
     <div class="callout headline" id="lagcallout"></div>
-    <div class="card chart" id="lagchart"></div>
+    </div>
 
     <div class="tablehead"><div><h2>Build-out since first permit</h2><div class="note">Cumulative units permitted as a share of the plan's planned units. Year 1 is the calendar year of the first home permit. The shaded band is the middle half of the comparison plans (25th to 75th percentile), shown only for years at least 5 of them have reached.</div></div></div>
     <div class="controls">
@@ -520,13 +546,31 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="card" id="catchup"></div>
     </div>
 
-    <div class="tablehead"><div><h2>Pace by plan</h2><div class="note">Click a row to chart that plan. Units are gross units permitted (demolitions not subtracted). The current year is year to date.</div></div><button class="btn" id="pacsv" type="button">Download CSV</button></div>
+    <details class="more" id="pacemore1">
+      <summary>Plan approval to first home permit<small>How many years each statutory plan waited for its first home permit</small></summary>
+      <div class="morebody">
+    <div class="tablehead" style="margin-top:4px"><div><div class="note">Statutory plans only: area structure plans (ASP), neighbourhood area structure plans (NASP) and the City Centre ARP. Neighbourhood structure plans sit under an ASP and are listed in the table below.</div></div><div class="serieskey" id="lagkey"></div></div>
+    <div class="card chart" id="lagchart"></div>
+      </div>
+    </details>
+    <details class="more" id="pacemore2">
+      <summary>Pace by plan<small>Every plan's build-out pace in a table, with a CSV download</small></summary>
+      <div class="morebody">
+    <div class="tablehead"><div><div class="note">Click a row to chart that plan. Units are gross units permitted (demolitions not subtracted). The current year is year to date.</div></div><button class="btn" id="pacsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="pacetable"></table></div>
     <div class="note" id="paceexcluded" style="margin-top:10px;max-width:100ch"></div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-rankings" hidden>
-    <p class="lede">Which neighbourhoods are adding the most homes, by housing type. Units are new dwelling units on building permits issued (demolitions not subtracted). The share is each neighbourhood's part of the city-wide total for that type and period.</p>
+    <div class="tabtop">
+    <div class="tabhead">
+      <h2 class="tabtitle">Which neighbourhoods are adding the most homes?</h2>
+      <p class="tabsub">New homes on building permits, by neighbourhood. Pick a housing type and a period; demolitions are not subtracted.</p>
+    </div>
+    <div class="callout headline" id="rkcallout"></div>
+    </div>
     <div class="controls">
       <label for="rktype">Housing type
         <select id="rktype"></select>
@@ -540,30 +584,33 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
           <option value="all">All neighbourhoods</option>
         </select>
       </label>
-      <label for="rktop">Show
+    </div>
+      <div class="tablehead"><div><h2 id="ranktitle">Ranking</h2><div class="note">Neighbourhoods ranked by units permitted in the selected period. Click a neighbourhood to see its contribution by year below.</div></div><div class="controls" style="margin:0"><label for="rktop">Show
         <select id="rktop">
           <option value="15">Top 15</option>
           <option value="25" selected>Top 25</option>
           <option value="50">Top 50</option>
           <option value="0">All with units</option>
         </select>
-      </label>
-      <button class="btn" id="rkcsv" type="button" style="align-self:end">Download CSV</button>
-    </div>
-    <div class="callout headline" id="rkcallout"></div>
+      </label><button class="btn" id="rkcsv" type="button">Download CSV</button></div></div>
+      <div class="tablewrap" id="rankwrap"><table id="ranktable"></table></div>
+    <details class="more" id="rkmore1">
+      <summary>How the leaders have changed<small>Top 5 neighbourhoods' share of city units each year, and the top 3 in every year</small></summary>
+      <div class="morebody">
     <div class="card chart" style="margin-bottom:20px">
       <h3 id="rksharetitle">Share of city units by year</h3>
       <div class="note">The top 5 neighbourhoods for the period chosen above, and their share of each year's city-wide total. The rest of each year's units went to other neighbourhoods. Hover a year for the figures; click a name to select that neighbourhood.</div>
       <div class="serieskey" id="rksharekey"></div>
       <div id="rksharechart"></div>
     </div>
-    <div class="rankgrid">
-      <div class="tablehead rk-hl"><div><h2 id="ranktitle">Ranking</h2><div class="note">Neighbourhoods ranked by units permitted in the selected period. Click a neighbourhood to see its contribution by year below.</div></div></div>
-      <div class="tablehead rk-hr"><div><h2 id="leadtitle">Leaders by year</h2><div class="note">Top neighbourhoods each year for the selected type, with their share of the city total that year. Click a year to rank it.</div></div></div>
-      <div class="tablewrap rk-tl" id="rankwrap"><table id="ranktable"></table></div>
-      <div class="tablewrap rk-tr" id="leadwrap"><table id="leadtable"></table></div>
-    </div>
+      <div class="tablehead"><div><h2 id="leadtitle">Leaders by year</h2><div class="note">Top neighbourhoods each year for the selected type, with their share of the city total that year. Click a year to rank it.</div></div></div>
+      <div class="tablewrap" id="leadwrap"><table id="leadtable"></table></div>
+      </div>
+    </details>
 
+    <details class="more" id="rkmore2">
+      <summary>One neighbourhood's homes by year<small>Units permitted each year and its share of the city total</small></summary>
+      <div class="morebody">
     <div class="tablehead"><div><h2 id="contribtitle">Neighbourhood contribution by year</h2><div class="note">Units the neighbourhood was permitted each year, and its share of the city-wide total for that housing type that year. The last column is its share of all new units in the city. Click a neighbourhood in the ranking to show it here.</div></div></div>
     <div class="controls">
       <label for="contribnb">Neighbourhood
@@ -573,6 +620,8 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     </div>
     <div class="callout" id="contribcallout"></div>
     <div class="tablewrap"><table id="contribtable"></table></div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-density" hidden>
@@ -654,9 +703,18 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   </section>
 
   <section id="panel-lots" hidden>
-    <div class="explain">
-      <h2>Lot width, depth and tax per foot of frontage</h2>
-      <p class="bottom" style="margin-top:0">How wide and deep house lots are in each neighbourhood, by housing type, and how much municipal tax finished homes pay per foot of street frontage and per acre of lot. Width is the short side of the lot, measured from the City's mapped lot outlines. <a href="#faq" data-goto="faq">How these are worked out</a>.</p>
+    <div class="tabtop">
+    <div class="tabhead">
+      <h2 class="tabtitle">How wide are house lots, and what tax do they pay?</h2>
+      <p class="tabsub">Lot width, depth and area by neighbourhood and housing type, and the municipal tax finished homes pay per foot of street frontage. Width is the short side of the lot. <a href="#faq" data-goto="faq">How these are worked out</a>.</p>
+    </div>
+    <p class="callout headline" id="lflede" hidden></p>
+    </div>
+    <div class="pickrow">
+      <label for="lfnb">Neighbourhood
+        <input type="search" id="lfnb" list="nblist" placeholder="Type a name">
+      </label>
+      <span class="note">or click one on the map</span>
     </div>
     <div class="controls">
       <label for="lftype">Housing type
@@ -668,12 +726,8 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <label for="lfunits">Units
         <select id="lfunits"><option value="ft">Feet and acres</option><option value="m">Metres and hectares</option></select>
       </label>
-      <label for="lfnb">Highlight a neighbourhood
-        <input type="search" id="lfnb" list="nblist" placeholder="Type a name">
-      </label>
     </div>
     <div class="note" id="lfautonote" hidden></div>
-    <p class="callout headline" id="lflede" hidden></p>
     <div class="kpis" id="lfkpis"></div>
     <div class="mapgrid">
       <div class="mapbox">
@@ -683,7 +737,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="file" id="lffile"></div>
     </div>
 
-    <div class="tablehead"><div><h2>Compare neighbourhoods</h2><div class="note">Up to four neighbourhoods side by side, for the housing type chosen above.</div></div></div>
+    <details class="more" id="lfmore1">
+      <summary>Compare up to four neighbourhoods<small>Lot sizes and width bands side by side, for the housing type chosen above</small></summary>
+      <div class="morebody">
     <div class="refrow">
       <label for="lfadd">Add a neighbourhood (up to 4)
         <input type="search" id="lfadd" list="nblist" placeholder="Type a name">
@@ -694,9 +750,13 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       <div class="tablewrap"><table id="lfcmp"></table></div>
       <div class="tablewrap"><table id="lfbands"></table></div>
     </div>
+      </div>
+    </details>
 
-    <div id="lftimeblock">
-    <div class="tablehead"><div><h2>How lots have changed over time</h2><div class="note" id="lftimenote"></div></div></div>
+    <details class="more" id="lftimeblock">
+      <summary>How lots have changed over time<small>Lot widths by year created, by housing type and by width band</small></summary>
+      <div class="morebody">
+    <div class="tablehead"><div><div class="note" id="lftimenote"></div></div></div>
     <div class="cmpgrid">
       <div class="card chart">
         <h3>Lot width by year the lot was created</h3>
@@ -730,82 +790,112 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <div class="tablewrap" style="margin-top:8px"><table id="lfdecades"></table></div>
       </div>
     </div>
-    </div>
+      </div>
+    </details>
 
+    <details class="more" id="lfmore3">
+      <summary>Rank all neighbourhoods<small>Every neighbourhood with at least 20 lots of the chosen type, with a CSV download</small></summary>
+      <div class="morebody">
     <div class="tablehead"><div><h2 id="lfranktitle">Ranking</h2><div class="note">Neighbourhoods with at least 20 lots of the selected type. Click a row to highlight it.</div></div><button class="btn" id="lfcsv" type="button">Download CSV</button></div>
     <div class="tablewrap" style="max-height:70vh"><table id="lfrank"></table></div>
     <div class="note" id="lfnotes" style="margin-top:12px"></div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-taxbase" hidden>
     <div class="callout" id="txmissing" hidden>Data not available. The density and tax figures could not be loaded, so this tab is empty.</div>
     <div id="txbody">
-      <div class="explain">
-        <h2>What land produces in municipal tax</h2>
-        <p class="bottom" style="margin-top:0">Municipal property tax is estimated as each property's assessed value times the City's municipal tax rate for its class. Education tax is left out. It is shown per hectare of land with finished housing, and per home. This shows what land produces in tax, not what it costs the City to serve; servicing costs are not published by neighbourhood. <a href="#faq" data-goto="faq">How this is worked out</a>.</p>
+      <div class="tabtop">
+      <div class="tabhead">
+        <h2 class="tabtitle">What does each neighbourhood's land produce in municipal tax?</h2>
+        <p class="tabsub">Estimated municipal property tax per hectare of land with finished housing. Education tax is left out, and this shows what land produces, not what it costs the City to serve. <a href="#faq" data-goto="faq">How this is worked out</a>.</p>
       </div>
-      <div class="controls">
-        <label for="txcls">Neighbourhoods
-          <select id="txcls">
-            <option value="dr">Developing and redeveloping</option>
-            <option value="Developing">Developing</option>
-            <option value="Redeveloping">Redeveloping</option>
-            <option value="all">All, including industrial</option>
-          </select>
-        </label>
-        <label for="txnb">Highlight a neighbourhood
+      <p class="callout headline" id="txlede" hidden></p>
+      </div>
+      <div class="callout" id="txmsg" hidden></div>
+      <div class="pickrow">
+        <label for="txnb">Neighbourhood
           <input type="search" id="txnb" list="nblist" placeholder="Type a name">
         </label>
-        <label for="txref">Compare with
-          <select id="txref"><option value="ref">Reference set</option><option value="stage">Similar stage (progress against plan)</option><option value="era">Same era (first home permit)</option><option value="near">Nearby</option><option value="top">Highest in the city</option><option value="custom">Choose your own</option></select>
-        </label>
+        <span class="note">or click one on the map</span>
       </div>
-      <div class="refrow" id="txcustom" hidden>
-        <label for="txadd">Add a neighbourhood (up to 6)
-          <input type="search" id="txadd" list="nblist" placeholder="Type a name">
-        </label>
-        <div class="picks" id="txpicks"></div>
-      </div>
-      <div class="note refdesc" id="txrefdesc"></div>
-      <div class="callout" id="txmsg" hidden></div>
-      <p class="callout headline" id="txlede" hidden></p>
-      <div class="kpis" id="txkpis"></div>
-      <div class="maphint" id="txhint">Click a neighbourhood on the map to select it. The sentence, the figures above, the panel beside the map and the charts below all switch to that neighbourhood.</div>
-      <div class="mapgrid" style="margin-bottom:20px">
+      <div class="mapgrid">
         <div class="mapbox"><div class="choromap" id="txmap"></div><div class="legend" id="txmaplegend"></div></div>
         <div class="file" id="txmapside"></div>
       </div>
-      <div class="cmpgrid">
-        <div class="card chart">
-          <h3>Residential municipal tax per hectare</h3>
-          <div class="note">Per hectare of residential land with finished buildings. The highlighted neighbourhood is marked in coral.</div>
-          <div class="serieskey"><span><i class="sw" style="background:var(--s1)"></i>Homes</span><span><i class="sw" style="background:var(--s2)"></i>Rental buildings</span><span><i class="sw" style="background:var(--s-other)"></i>Citywide median</span></div>
-          <div id="txha"></div>
+
+      <details class="more" id="txmore1">
+        <summary>Compare with similar neighbourhoods<small>Tax per hectare and per home, against a comparison set</small></summary>
+        <div class="morebody">
+          <div class="controls">
+            <label for="txref">Compare with
+              <select id="txref"><option value="ref">Reference set</option><option value="stage">Similar stage (progress against plan)</option><option value="era">Same era (first home permit)</option><option value="near">Nearby</option><option value="top">Highest in the city</option><option value="custom">Choose your own</option></select>
+            </label>
+          </div>
+          <div class="refrow" id="txcustom" hidden>
+            <label for="txadd">Add a neighbourhood (up to 6)
+              <input type="search" id="txadd" list="nblist" placeholder="Type a name">
+            </label>
+            <div class="picks" id="txpicks"></div>
+          </div>
+          <div class="note refdesc" id="txrefdesc"></div>
+          <div class="cmpgrid" style="margin-top:12px">
+            <div class="card chart">
+              <h3>Residential municipal tax per hectare</h3>
+              <div class="note">Per hectare of residential land with finished buildings. The selected neighbourhood is marked in coral.</div>
+              <div class="serieskey"><span><i class="sw" style="background:var(--s1)"></i>Homes</span><span><i class="sw" style="background:var(--s2)"></i>Rental buildings</span><span><i class="sw" style="background:var(--s-other)"></i>Citywide median</span></div>
+              <div id="txha"></div>
+            </div>
+            <div class="card chart">
+              <h3>Municipal tax per home</h3>
+              <div class="note">Homes in denser areas are usually smaller and assessed lower, so they pay less each, while the land as a whole produces more.</div>
+              <div id="txhome"></div>
+            </div>
+          </div>
         </div>
-        <div class="card chart">
-          <h3>Municipal tax per home</h3>
-          <div class="note">Homes in denser areas are usually smaller and assessed lower, so they pay less each, while the land as a whole produces more.</div>
-          <div id="txhome"></div>
+      </details>
+
+      <details class="more" id="txmore2">
+        <summary>Property values over time<small>Typical house and condo values by roll year, and non-residential tax</small></summary>
+        <div class="morebody">
+          <div class="cmpgrid">
+            <div class="card chart">
+              <h3>Typical values over time</h3>
+              <div class="note">Median assessed value of a house on its own lot and of a condo unit, by roll year. Values are assessed market values as of July 1 of the year before each roll. Years with fewer than 10 properties are left out.</div>
+              <div class="serieskey"><span><i class="sw" style="background:var(--s1)"></i>House</span><span><i class="sw" style="background:var(--s2)"></i>Condo unit</span></div>
+              <div id="txvalues"></div>
+            </div>
+            <div class="card chart" id="txnonres"></div>
+          </div>
         </div>
-      </div>
-      <div class="cmpgrid" style="margin-top:20px">
-        <div class="card chart">
-          <h3>Typical values over time</h3>
-          <div class="note">Median assessed value of a house on its own lot and of a condo unit, by roll year. Values are assessed market values as of July 1 of the year before each roll. Years with fewer than 10 properties are left out.</div>
-          <div class="serieskey"><span><i class="sw" style="background:var(--s1)"></i>House</span><span><i class="sw" style="background:var(--s2)"></i>Condo unit</span></div>
-          <div id="txvalues"></div>
+      </details>
+
+      <details class="more" id="txmore3">
+        <summary>Rank all neighbourhoods<small>Every neighbourhood's residential tax per hectare, with a CSV download</small></summary>
+        <div class="morebody">
+          <div class="tablehead"><div class="controls" style="margin:0">
+            <label for="txcls">Show
+              <select id="txcls">
+                <option value="dr">Developing and redeveloping</option>
+                <option value="Developing">Developing</option>
+                <option value="Redeveloping">Redeveloping</option>
+                <option value="all">All, including industrial</option>
+              </select>
+            </label></div><button class="btn" id="txcsv" type="button">Download CSV</button></div>
+          <div class="tablewrap" style="max-height:70vh"><table id="txrank"></table></div>
         </div>
-        <div class="card chart" id="txnonres"></div>
-      </div>
-      <div class="tablehead"><div><h2>Ranking by residential tax per hectare</h2><div class="note">Neighbourhoods in the selected group. Rank is among all neighbourhoods with figures. Click a row to highlight it.</div></div><button class="btn" id="txcsv" type="button">Download CSV</button></div>
-      <div class="tablewrap" style="max-height:70vh"><table id="txrank"></table></div>
+      </details>
     </div>
   </section>
 
   <section id="panel-cmhc" hidden>
-    <div class="explain">
-      <h2>Starts are not permits</h2>
-      <p class="bottom" style="margin:0">The other tabs count homes on City of Edmonton building permits, which are approvals to build. This tab uses CMHC housing starts, which are counted when construction begins and follow CMHC's own rules. The two won't match in any given year. <a href="#faq" data-goto="faq">See the FAQ for the full comparison.</a></p>
+    <div class="tabtop">
+    <div class="tabhead">
+      <h2 class="tabtitle">How many homes are being started across the region?</h2>
+      <p class="tabsub">CMHC counts a housing start when construction begins, so these figures won't match the building permits on other tabs. <a href="#faq" data-goto="faq">Why they differ</a>.</p>
+    </div>
+    <p class="callout headline" id="cmlede" hidden></p>
     </div>
 
     <div class="controls">
@@ -834,8 +924,6 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     </div>
     <div class="note" id="cmareanote" style="margin-top:8px">Other small municipalities is the region total minus the 14 municipalities listed; it covers the small towns, villages, summer villages and First Nations in the region.</div>
     <div class="note" id="cmstale" style="margin-top:4px" hidden></div>
-    <p class="callout headline" id="cmlede" hidden></p>
-    <div class="kpis cm" id="cmkpis"></div>
 
     <div class="tablehead"><div><h2>Regional map</h2><div class="note">Uses the Intended market and Measure chosen above. Click a municipality to make it the selected Area for the whole tab. CMHC publishes the small towns, villages and First Nations only as one group, so they are shown in grey.</div></div></div>
     <div class="controls">
@@ -856,6 +944,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
 
     <div class="card chart" style="margin-top:16px"><h3 id="cmmaintitle"></h3><div class="note" id="cmmainnote"></div><div class="serieskey" id="cmmainkey"></div><div id="cmmain"></div></div>
 
+    <details class="more" id="cmmore1">
+      <summary>Who new homes are built for, and where<small>Starts by intended market, the purpose-built rental share, and starts by municipality</small></summary>
+      <div class="morebody">
     <div class="cmhcgrid" style="margin-top:20px">
       <div class="card chart"><h3>Starts by intended market</h3><div class="note">Who new homes are being built for. Dwelling type follows the selector below.</div>
         <div class="controls" style="margin:8px 0 4px"><label for="cmmixtype">Dwelling type <select id="cmmixtype"><option value="all">All types</option><option value="single">Single detached</option><option value="semi">Semi-detached</option><option value="row">Row</option><option value="apartment">Apartment and other</option></select></label></div>
@@ -865,16 +956,32 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <div class="controls" style="margin:8px 0 4px"><label for="cmmuntype">Dwelling type <select id="cmmuntype"><option value="all">All types</option><option value="single">Single detached</option><option value="semi">Semi-detached</option><option value="row">Row</option><option value="apartment">Apartment and other</option></select></label></div>
         <div class="serieskey" id="cmmunkey"></div><div id="cmmun"></div></div>
     </div>
+      </div>
+    </details>
 
+    <details class="more" id="cmmore2">
+      <summary>Municipalities compared<small>Each municipality's figures for one year, with a CSV download</small></summary>
+      <div class="morebody">
     <div class="tablehead"><div><h2 id="cmmuntitle">Municipalities compared</h2><div class="note" id="cmmuntablenote"></div></div>
       <div style="display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px"><label class="note" for="cmtabyear">Year <select id="cmtabyear"></select></label><button class="btn" id="cmmuncsv" type="button">Download CSV</button></div></div>
     <div class="tablewrap"><table id="cmmuntable"></table></div>
+      </div>
+    </details>
 
+    <details class="more" id="cmmore3">
+      <summary>Annual figures<small>The selected area's figures by year, with a CSV download</small></summary>
+      <div class="morebody">
     <div class="tablehead"><div><h2 id="cmtabletitle">Annual figures</h2><div class="note" id="cmtablenote"></div></div><button class="btn" id="cmcsv" type="button">Download CSV</button></div>
     <div class="tablewrap"><table id="cmtable"></table></div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-compare" hidden>
+    <div class="tabhead">
+      <h2 class="tabtitle">Compare neighbourhoods side by side</h2>
+      <p class="tabsub">Add up to four neighbourhoods to see their key figures and the homes each has been permitted.</p>
+    </div>
     <div class="controls">
       <label for="cmpadd">Add a neighbourhood (up to 4)
         <input type="search" id="cmpadd" list="nblist" placeholder="Type a name">
@@ -887,6 +994,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <label class="note" for="cmpscale">Scale <select id="cmpscale"><option value="shared">Same for all (compare sizes)</option><option value="own">Each its own (compare shapes)</option></select></label></div>
       <div class="smallmult" id="cmpchart"></div>
     </div>
+    <details class="more" id="cmpmore1">
+      <summary>Assessment and built density<small>Average residential assessment over time, and homes per hectare</small></summary>
+      <div class="morebody">
     <div class="cmpgrid" style="margin-top:20px">
       <div class="card chart">
         <h3 style="font-size:18px">Average residential assessment</h3>
@@ -899,9 +1009,15 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         <div id="cmpdensity"></div>
       </div>
     </div>
+      </div>
+    </details>
   </section>
 
   <section id="panel-table" hidden>
+    <div class="tabhead">
+      <h2 class="tabtitle">All neighbourhoods</h2>
+      <p class="tabsub">Every neighbourhood's figures in one table. Filter by name, ward or district; click a column heading to sort.</p>
+    </div>
     <div class="controls">
       <label for="tfind">Filter
         <input type="search" id="tfind" placeholder="Name, ward or district">
@@ -1693,16 +1809,9 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
     staleEl.hidden = !stale.length;
     staleEl.textContent = stale.length ? `CMHC could not be reached this week for: ${stale.map(k => CM.geos[k]).join(", ")}. Their figures are from the previous update.` : "";
 
-    // KPIs (starts)
-    const st = t => cmAnnual(geo, "starts", mk, t), stAll = cmAnnual(geo, "starts", "All", "all");
+    const stAll = cmAnnual(geo, "starts", "All", "all");
     const cur = ytd(geo, "starts", mk, "all", lastY()), prev = ytd(geo, "starts", mk, "all", lastY() - 1);
-    const rentLFY = cmAnnual(geo, "starts", "Rental", "all")[LFY], rentAptLFY = cmAnnual(geo, "starts", "Rental", "apartment")[LFY];
-    document.getElementById("cmkpis").innerHTML = [
-      [st("all")[LFY] == null ? "–" : fmt(st("all")[LFY]), `Starts in ${LFY}, ${MKLABEL[mk]}, ${geoName}`],
-      [cur != null ? fmt(cur) : "–", `Starts Jan–${monName(lastMon())} ${lastY()}${prev ? ` (${d3.format("+.0%")(cur / prev - 1)} on ${lastY() - 1})` : ""}`],
-      [stAll[LFY] && rentLFY != null ? d3.format(".0%")(rentLFY / stAll[LFY]) : "–", `Purpose-built rental share of all starts, ${LFY}`],
-      [rentAptLFY == null ? "–" : fmt(rentAptLFY), `Purpose-built rental apartment starts, ${LFY}`],
-    ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
+    const rentLFY = cmAnnual(geo, "starts", "Rental", "all")[LFY];
 
     { const cl = document.getElementById("cmlede"); cl.hidden = cur == null;
       if (cur != null) {
@@ -1956,7 +2065,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
   // ---------- table scroll edges (phones): shadow while more is off-screen
   function tableEdges(w) { const more = w.scrollLeft + w.clientWidth < w.scrollWidth - 2; w.classList.toggle("more-r", more); w.classList.toggle("scrolled", w.scrollLeft > 2); }
   document.querySelectorAll(".tablewrap").forEach(w => {
-    if (!w.parentElement.classList.contains("rankgrid") && !(w.nextElementSibling && w.nextElementSibling.classList.contains("scrollhint"))) w.insertAdjacentHTML("afterend", `<div class="scrollhint">Swipe the table sideways for more columns →</div>`);
+    if (!(w.nextElementSibling && w.nextElementSibling.classList.contains("scrollhint"))) w.insertAdjacentHTML("afterend", `<div class="scrollhint">Swipe the table sideways for more columns →</div>`);
     w.addEventListener("scroll", () => tableEdges(w), { passive: true });
     new MutationObserver(() => tableEdges(w)).observe(w, { childList: true, subtree: true });
     new ResizeObserver(() => tableEdges(w)).observe(w);
@@ -2002,7 +2111,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
       top.map(r => `<tr data-id="${r.n.id}"><td class="rk n">${r.rank}</td><td><b>${r.n.name}</b>${r.n.class !== "Developing" ? ` <span class="chip">${r.n.class}</span>` : ""}</td><td>${r.n.district || ""}</td><td class="n">${fmt(r.v)}</td>
         <td class="n">${d3.format(".1%")(r.share)}<span class="mini"><i style="width:${100 * r.share / maxShare}%"></i></span></td>${k === "units" ? "" : `<td class="n">${cityAll ? d3.format(".1%")(r.v / cityAll) : "–"}</td>`}<td class="n">${d3.format(".0%")(r.cum)}</td><td class="n">${ownVal(r) != null ? d3.format(".0%")(ownVal(r)) : "–"}</td></tr>`).join("") +
       (top.length ? "" : `<tr><td colspan="8" class="note">No neighbourhoods with units in this period.</td></tr>`) + "</tbody>";
-    document.querySelectorAll("#ranktable tbody tr[data-id]").forEach(tr => tr.addEventListener("click", () => { setNb(tr.dataset.id); document.getElementById("contribtitle").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    document.querySelectorAll("#ranktable tbody tr[data-id]").forEach(tr => tr.addEventListener("click", () => { setNb(tr.dataset.id); document.getElementById("rkmore2").open = true; document.getElementById("contribtitle").scrollIntoView({ behavior: "smooth", block: "start" }); }));
     renderContrib();
 
     // top 5 share of city units by year
@@ -2027,17 +2136,7 @@ td.lfnone { vertical-align: middle; text-align: center; color: var(--ink-3); fon
         return `<tr data-y="${y}"${y === rkYear.value ? ' style="background:var(--rule-2)"' : ""}><td class="mono">${y}${y === String(CY) ? "*" : ""}</td><td class="n">${fmt(tot)}</td>${cell(lead[0])}${cell(lead[1])}${cell(lead[2])}<td class="n">${tot ? d3.format(".0%")(d3.sum(lead, r => r.v) / tot) : "–"}</td></tr>`;
       }).join("") + `</tbody>`;
     document.querySelectorAll("#leadtable tbody tr").forEach(tr => tr.addEventListener("click", () => { rkYear.value = tr.dataset.y; renderRankings(); }));
-    syncRankHeights();
   }
-  // side by side, the two tables share one height (the ranking's, at least 420px) and scroll inside it
-  function syncRankHeights() {
-    const l = document.getElementById("rankwrap"), r = document.getElementById("leadwrap");
-    l.style.height = r.style.height = "";
-    if (!matchMedia("(min-width: 1351px)").matches || !l.offsetParent) return;
-    const h = Math.min(Math.max(l.scrollHeight, 420), 1000) + "px";
-    l.style.height = r.style.height = h;
-  }
-  addEventListener("resize", () => { if (!document.getElementById("panel-rankings").hidden) syncRankHeights(); });
   [rkType, rkYear, rkSet, rkTop].forEach(el => el.addEventListener("change", renderRankings));
 
   // neighbourhood contribution by year
@@ -2390,7 +2489,7 @@ document.getElementById("cmpscale").addEventListener("change", () => renderCompa
   }
   function pickFromMap(key, id) {
     setHl(id);
-    [key + "lede", key + "kpis", key + "mapside"].forEach(i => { const el = document.getElementById(i); if (!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); });
+    [key + "lede", key + "mapside"].forEach(i => { const el = document.getElementById(i); if (!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); });
   }
   function renderDensity() {
     if (!PR) return;
@@ -2476,16 +2575,9 @@ document.getElementById("cmpscale").addEventListener("change", () => renderCompa
     if (!PR) return;
     dnEls.nb.value = txEls.nb.value = byId.get(hlId).name;
     const n = byId.get(hlId), p = pr(hlId), has = paTaxOk(n);
-    document.getElementById("txmsg").hidden = has; document.getElementById("txkpis").hidden = !has;
+    document.getElementById("txmsg").hidden = has;
     document.getElementById("txmsg").innerHTML = has ? "" : (p && p.note === "campus" ? `<b>${n.name}</b> is left out. Its student residences are assessed as rental buildings, but the census counts residence rooms as group living quarters rather than homes, and university residences are generally exempt from property tax, so tax figures here would be misleading.` : p && p.note === "land_error" ? `<b>${n.name}</b> is left out. The lot sizes on the City's assessment roll add up to more land than the neighbourhood contains, so its tax figures can't be calculated reliably.` : `<b>${n.name}</b> has no tax figures. It has under about 1 hectare of built residential land or fewer than 20 homes.`);
     const vcell = k => { const v = p && p.values && p.values[PA.roll_year] && p.values[PA.roll_year][k]; return v && v[1] >= 10 ? "$" + fmt(v[0]) : "n/a"; };
-    if (has) document.getElementById("txkpis").innerHTML = [
-      [money0(p.res_tax_per_ha), "Residential municipal tax per hectare"],
-      [money0(p.tax_per_home), "Municipal tax per home"],
-      [`${ord(rkT.get(hlId))} of ${TALL.length}`, "Rank on residential tax per hectare"],
-      [vcell("house"), `Typical house value, ${PA.roll_year} roll`],
-      [vcell("condo"), `Typical condo value, ${PA.roll_year} roll`],
-    ].map(([v, l]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
 
     choro("tx", m => paTaxOk(m) ? tphaOf(m) : null, v => "$" + d3.format(",.0f")(v), "Residential municipal tax per hectare", "", v => "$" + d3.format(".3~s")(v), m => { const q = pr(m.id), vv = k => { const x = q.values && q.values[PA.roll_year] && q.values[PA.roll_year][k]; return x && x[1] >= 10 ? money0(x[0]) : "n/a"; };
       return [["Tax per hectare", money0(q.res_tax_per_ha), "residential, municipal"], ["City median", money0(medTPH), "per hectare"], ["Tax per home", money0(q.tax_per_home), `city median ${money0(medTHome)}`],
